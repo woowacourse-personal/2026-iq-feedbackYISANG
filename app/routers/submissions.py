@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_user
-from app.models import Submission, User
+from app.models import Response, Submission, User
 from app.services import submissions as submission_service
 from app.services.submissions import SubmissionError
 from app.services.vibes import InsufficientVibesError
@@ -120,3 +121,37 @@ def submit_response(
             },
         )
     return RedirectResponse("/", status_code=303)
+
+
+@router.get("/{submission_id}/result")
+def result_page(
+    submission_id: int,
+    request: Request,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    submission = _get_submission_or_404(db, submission_id)
+    if submission.requester_id != user.id:
+        raise HTTPException(
+            status_code=403, detail="요청자 본인만 결과를 볼 수 있습니다."
+        )
+    responses = db.scalars(
+        select(Response)
+        .where(Response.submission_id == submission.id)
+        .order_by(Response.created_at)
+    ).all()
+    avg_score = (
+        round(sum(r.answer_2_interest_score for r in responses) / len(responses), 1)
+        if responses
+        else None
+    )
+    return templates.TemplateResponse(
+        request,
+        "submissions/result.html",
+        {
+            "user": user,
+            "submission": submission,
+            "responses": responses,
+            "avg_score": avg_score,
+        },
+    )

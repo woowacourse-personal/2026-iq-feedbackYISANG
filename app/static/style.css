@@ -222,3 +222,23 @@ body {
   background: #eef2ff;
   color: #4f46e5;
 }
+
+.avg-score {
+  margin-bottom: 0;
+}
+
+.response-card {
+  margin-top: 1rem;
+}
+
+.answer dt {
+  font-weight: 600;
+  color: #374151;
+  margin-top: 0.75rem;
+}
+
+.answer dd {
+  margin: 0.25rem 0 0;
+  color: #4b5563;
+  white-space: pre-line;
+}
