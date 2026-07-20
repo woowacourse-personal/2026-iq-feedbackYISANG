@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}응답하기 — VibeCheck{% endblock %}
+
+{% block content %}
+<h1>첫인상 피드백 남기기</h1>
+
+<div class="card">
+  <div class="card-top">
+    <h3>{{ submission.title }}</h3>
+  </div>
+  <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">
+    {{ submission.url }} ↗
+  </a>
+  <p class="card-desc">{{ submission.description }}</p>
+</div>
+
+<p class="notice">
+  위 링크를 <strong>직접 사용해본 뒤</strong> 3문항에 답해주세요.
+  완료하면 <strong>Vibes +1</strong>이 적립됩니다.
+</p>
+
+{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+<form method="post" action="/submissions/{{ submission.id }}/respond" class="form">
+  <label>
+    1. 이 서비스가 무엇을 하는 서비스로 이해되었나요? <span class="hint">(공백 제외 15자 이상)</span>
+    <textarea name="answer_1" rows="3" required minlength="15" placeholder="첫 화면만 보고 이해한 내용을 솔직하게 적어주세요.">{{ form.answer_1 or '' }}</textarea>
+  </label>
+
+  <fieldset class="score-field">
+    <legend>2. 얼마나 흥미로웠나요?</legend>
+    <div class="score-options">
+      {% for n in [1, 2, 3, 4, 5] %}
+      <label class="score-option">
+        <input type="radio" name="score" value="{{ n }}" {% if form.score == n %}checked{% endif %} required>
+        {{ n }}
+      </label>
+      {% endfor %}
+    </div>
+    <span class="hint">1 = 전혀 관심 없음 · 5 = 당장 쓰고 싶음</span>
+  </fieldset>
+
+  <label>
+    그 점수를 준 이유는 무엇인가요?
+    <textarea name="reason" rows="3" required placeholder="어떤 부분이 좋았는지/아쉬웠는지 적어주세요.">{{ form.reason or '' }}</textarea>
+  </label>
+
+  <label>
+    3. 유료라면 얼마까지 낼 수 있을 것 같나요? <span class="hint">(선택)</span>
+    <textarea name="price_opinion" rows="2" placeholder="예: 월 3,000원이면 써볼 것 같아요 / 무료면 쓸 것 같아요">{{ form.price_opinion or '' }}</textarea>
+  </label>
+
+  <button class="btn" type="submit">응답 제출 (Vibes +1)</button>
+</form>
+{% endblock %}

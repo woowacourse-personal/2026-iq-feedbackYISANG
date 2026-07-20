@@ -1,10 +1,10 @@
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_user
-from app.models import User
+from app.models import Submission, User
 from app.services import submissions as submission_service
 from app.services.submissions import SubmissionError
 from app.services.vibes import InsufficientVibesError
@@ -51,3 +51,72 @@ def create_submission(
             "form": {"url": url, "title": title, "description": description},
         },
     )
+
+
+def _get_submission_or_404(db: Session, submission_id: int) -> Submission:
+    submission = db.get(Submission, submission_id)
+    if submission is None:
+        raise HTTPException(status_code=404, detail="존재하지 않는 요청입니다.")
+    return submission
+
+
+@router.get("/{submission_id}/respond")
+def respond_form(
+    submission_id: int,
+    request: Request,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    submission = _get_submission_or_404(db, submission_id)
+    blocked = submission_service.why_cannot_respond(
+        db, submission=submission, responder=user
+    )
+    if blocked is not None:
+        return RedirectResponse("/", status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "submissions/respond.html",
+        {"user": user, "submission": submission, "error": None, "form": {}},
+    )
+
+
+@router.post("/{submission_id}/respond")
+def submit_response(
+    submission_id: int,
+    request: Request,
+    answer_1: str = Form(""),
+    score: int = Form(0),
+    reason: str = Form(""),
+    price_opinion: str = Form(""),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    try:
+        submission_service.submit_response(
+            db,
+            submission_id=submission_id,
+            responder=user,
+            answer_1=answer_1,
+            score=score,
+            reason_text=reason,
+            price_opinion=price_opinion,
+        )
+    except SubmissionError as e:
+        db.rollback()
+        submission = _get_submission_or_404(db, submission_id)
+        return templates.TemplateResponse(
+            request,
+            "submissions/respond.html",
+            {
+                "user": user,
+                "submission": submission,
+                "error": str(e),
+                "form": {
+                    "answer_1": answer_1,
+                    "score": score,
+                    "reason": reason,
+                    "price_opinion": price_opinion,
+                },
+            },
+        )
+    return RedirectResponse("/", status_code=303)
