@@ -72,6 +72,34 @@ http://localhost:8000 에서 확인할 수 있습니다.
 pytest
 ```
 
+## 배포 (Railway)
+
+프로덕션 이미지는 [Dockerfile](Dockerfile) 기반이며, 기동 시 `alembic upgrade head`를 자동 적용합니다.
+
+```bash
+railway login                 # 브라우저 인증
+railway init                  # 프로젝트 생성
+railway add --database postgres   # 관리형 Postgres 추가
+railway up                    # Dockerfile 빌드·배포
+```
+
+서비스 환경변수 (Railway 대시보드 → Variables):
+
+| 변수 | 값 |
+|---|---|
+| `ENVIRONMENT` | `production` (기본 세션키 기동 거부 + Secure 쿠키) |
+| `SESSION_SECRET` | `openssl rand -hex 32` 결과 |
+| `DATABASE_URL` | `postgresql+psycopg://` 접두사로 맞춘 Postgres URL* |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | **프로덕션용 GitHub OAuth App** (로컬용과 분리 권장) |
+| `GITHUB_OAUTH_REDIRECT_URI` | `https://<도메인>/auth/github/callback` |
+
+> \* Railway가 주는 `DATABASE_URL`은 `postgresql://` 형식이므로
+> `postgresql+psycopg://`로 접두사를 바꿔 넣어야 합니다.
+> 예: `${{Postgres.DATABASE_URL}}`을 참조하되 접두사만 수정.
+
+배포 후 GitHub OAuth App의 **Authorization callback URL**을
+`https://<도메인>/auth/github/callback`으로 설정해야 로그인이 동작합니다.
+
 ## Vibes 규칙
 
 - 가입 시 **+3** 지급
