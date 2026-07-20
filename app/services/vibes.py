@@ -1,0 +1,71 @@
+"""Vibes 재화 처리 서비스.
+
+모든 Vibes 증감은 이 모듈을 통해서만 일어난다 (절대 원칙 2).
+- users.vibes_balance를 직접 UPDATE하지 않는다.
+- VibesLedger insert 후 원장 합계로 잔액을 재계산해 캐시를 갱신한다.
+- 잔액이 음수가 되는 트랜잭션은 거부한다.
+"""
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models import User, VibesLedger, VibesReason
+
+SIGNUP_BONUS = 3
+SUBMISSION_COST = -3
+RESPONSE_REWARD = 1
+
+
+class InsufficientVibesError(Exception):
+    """잔액이 부족해 Vibes를 차감할 수 없을 때 발생한다."""
+
+
+def apply_delta(
+    db: Session,
+    *,
+    user_id: int,
+    delta: int,
+    reason: VibesReason,
+    ref_id: int | None = None,
+) -> VibesLedger:
+    """원장에 증감 내역을 기록하고 잔액 캐시를 원장 합계로 갱신한다.
+
+    호출자의 트랜잭션 안에서 실행되며 commit은 호출자 책임이다.
+    잔액이 음수가 되면 InsufficientVibesError를 던지므로,
+    호출자는 예외 시 반드시 rollback해야 한다.
+    """
+    # 동시 차감 경쟁을 막기 위해 user 행을 잠근다.
+    user = db.execute(
+        select(User).where(User.id == user_id).with_for_update()
+    ).scalar_one()
+
+    entry = VibesLedger(user_id=user.id, delta=delta, reason=reason, ref_id=ref_id)
+    db.add(entry)
+    db.flush()
+
+    balance = db.scalar(
+        select(func.coalesce(func.sum(VibesLedger.delta), 0)).where(
+            VibesLedger.user_id == user.id
+        )
+    )
+    if balance < 0:
+        raise InsufficientVibesError(
+            f"Vibes 잔액이 부족합니다. (현재 {user.vibes_balance}, 필요 {-delta})"
+        )
+    user.vibes_balance = balance
+    return entry
+
+
+def grant_signup_bonus(db: Session, user: User) -> VibesLedger | None:
+    """가입 보너스 +3. 이미 지급된 유저에게는 다시 지급하지 않는다(멱등)."""
+    already = db.scalar(
+        select(VibesLedger.id).where(
+            VibesLedger.user_id == user.id,
+            VibesLedger.reason == VibesReason.signup_bonus,
+        )
+    )
+    if already is not None:
+        return None
+    return apply_delta(
+        db, user_id=user.id, delta=SIGNUP_BONUS, reason=VibesReason.signup_bonus
+    )
