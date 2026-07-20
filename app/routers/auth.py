@@ -2,7 +2,7 @@ import secrets
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -37,7 +37,12 @@ def github_login(request: Request):
             "state": state,
         }
     )
-    return RedirectResponse(f"{GITHUB_AUTHORIZE_URL}?{params}")
+    authorize_url = f"{GITHUB_AUTHORIZE_URL}?{params}"
+    # hx-boost된 링크가 외부(github.com) 리다이렉트를 XHR로 따라가면 CORS로
+    # 조용히 실패한다. htmx 요청에는 HX-Redirect로 전체 페이지 이동을 지시한다.
+    if request.headers.get("HX-Request") == "true":
+        return Response(status_code=200, headers={"HX-Redirect": authorize_url})
+    return RedirectResponse(authorize_url)
 
 
 @router.get("/github/callback")

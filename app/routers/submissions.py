@@ -14,6 +14,12 @@ from app.templating import templates
 router = APIRouter(prefix="/submissions")
 
 
+@router.get("")
+def submissions_index():
+    # 폼 에러 재렌더 후 주소가 /submissions로 남았을 때(새로고침 등) 게시판으로 보낸다.
+    return RedirectResponse("/", status_code=303)
+
+
 @router.get("/new")
 def new_submission_form(request: Request, user: User = Depends(require_user)):
     return templates.TemplateResponse(

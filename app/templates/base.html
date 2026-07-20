@@ -17,7 +17,8 @@
         <a href="/me">마이페이지</a>
         <a href="/auth/logout">로그아웃</a>
       {% else %}
-        <a class="btn" href="/auth/github/login">GitHub로 로그인</a>
+        {# 외부(github.com) 리다이렉트로 이어지므로 부스트 없이 전체 페이지 이동 #}
+        <a class="btn" href="/auth/github/login" hx-boost="false">GitHub로 로그인</a>
       {% endif %}
     </nav>
   </header>
