@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: vibecheck-db
+    environment:
+      POSTGRES_USER: vibecheck
+      POSTGRES_PASSWORD: vibecheck
+      POSTGRES_DB: vibecheck
+    ports:
+      # 다른 로컬 Postgres와의 충돌을 피하기 위해 호스트 포트는 5433 사용
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vibecheck -d vibecheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
