@@ -43,9 +43,12 @@ GitHub OAuth App을 만들고 (https://github.com/settings/developers):
 ### 3. 로컬 Postgres 실행
 
 ```bash
-docker compose up -d db
+docker compose up -d --wait db
 ```
 
+> `--wait`는 Postgres 헬스체크가 통과할 때까지 기다립니다. 최초 실행 시
+> 초기화가 끝나기 전에 다음 단계(마이그레이션)를 실행하면 접속 오류가 납니다.
+>
 > 다른 로컬 Postgres와의 충돌을 피하기 위해 **호스트 포트 5433**을 사용합니다.
 > 접속 정보: `postgresql://vibecheck:vibecheck@localhost:5433/vibecheck`
 
