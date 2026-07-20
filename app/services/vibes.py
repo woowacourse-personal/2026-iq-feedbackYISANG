@@ -35,8 +35,17 @@ def apply_delta(
     호출자는 예외 시 반드시 rollback해야 한다.
     """
     # 동시 차감 경쟁을 막기 위해 user 행을 잠근다.
+    # FOR UPDATE 대신 FOR NO KEY UPDATE(key_share=True)를 쓰는 이유:
+    # 같은 트랜잭션에서 users를 FK로 참조하는 행(submission/response)을 먼저
+    # INSERT하면 user 행에 FOR KEY SHARE 락이 걸리는데, 동시 트랜잭션 둘 다
+    # 그 상태에서 FOR UPDATE로 승격하려 하면 서로를 기다리는 데드락이 된다.
+    # NO KEY UPDATE는 KEY SHARE와 충돌하지 않으면서 apply_delta끼리는 직렬화한다.
+    # populate_existing은 identity map의 낡은 잔액 대신 잠근 시점의 값을 읽게 한다.
     user = db.execute(
-        select(User).where(User.id == user_id).with_for_update()
+        select(User)
+        .where(User.id == user_id)
+        .with_for_update(key_share=True)
+        .execution_options(populate_existing=True)
     ).scalar_one()
 
     entry = VibesLedger(user_id=user.id, delta=delta, reason=reason, ref_id=ref_id)
