@@ -517,6 +517,29 @@ li.card:hover {
   line-height: 1.65;
 }
 
+/* ---------- 에러 페이지 ---------- */
+
+.error-page {
+  text-align: center;
+  padding: 4rem 0;
+}
+
+.error-emoji { font-size: 3rem; display: block; }
+
+.error-code {
+  margin: 0.5rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.error-page h1 { margin: 0.4rem 0 0.6rem; }
+.error-page .btn { margin-top: 1.5rem; }
+
 /* ---------- 마이페이지 ---------- */
 
 .profile-card {

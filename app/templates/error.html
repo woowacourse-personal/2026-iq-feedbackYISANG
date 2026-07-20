@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} — VibeCheck{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <span class="error-emoji">{{ emoji }}</span>
+  <p class="error-code">{{ status_code }}</p>
+  <h1>{{ headline }}</h1>
+  {% if detail %}<p class="muted">{{ detail }}</p>{% endif %}
+  <a class="btn" href="/">게시판으로 돌아가기</a>
+</div>
+{% endblock %}
