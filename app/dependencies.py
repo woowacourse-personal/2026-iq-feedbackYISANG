@@ -1,4 +1,4 @@
-from fastapi import Depends, Request
+from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -16,4 +16,13 @@ def get_current_user(
     if user is None:
         # 세션은 있는데 유저가 없으면(삭제 등) 세션을 정리한다.
         request.session.clear()
+    return user
+
+
+def require_user(user: User | None = Depends(get_current_user)) -> User:
+    """로그인이 필요한 페이지용. 비로그인 시 GitHub 로그인으로 보낸다."""
+    if user is None:
+        raise HTTPException(
+            status_code=303, headers={"Location": "/auth/github/login"}
+        )
     return user

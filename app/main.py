@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.routers import auth, pages
+from app.routers import auth, pages, submissions
 
 if settings.session_secret in ("dev-secret-change-me", "change-me"):
     logging.getLogger(__name__).warning(
@@ -19,3 +19,4 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(auth.router)
 app.include_router(pages.router)
+app.include_router(submissions.router)

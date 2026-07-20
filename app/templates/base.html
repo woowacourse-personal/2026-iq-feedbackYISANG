@@ -7,11 +7,13 @@
   <script src="https://unpkg.com/htmx.org@2.0.6"></script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
+<body hx-boost="true">
   <header class="site-header">
     <a class="logo" href="/">VibeCheck</a>
     <nav>
-      {% if request.session.get("user_id") %}
+      {% if user %}
+        <span class="vibes" title="Vibes 잔액">⚡ {{ user.vibes_balance }}</span>
+        <a href="/submissions/new">피드백 요청</a>
         <a href="/me">마이페이지</a>
         <a href="/auth/logout">로그아웃</a>
       {% else %}

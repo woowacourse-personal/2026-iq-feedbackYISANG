@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}피드백 요청하기 — VibeCheck{% endblock %}
+
+{% block content %}
+<h1>피드백 요청하기</h1>
+<p class="notice">
+  등록하면 <strong>Vibes 3</strong>이 차감되고, 다른 코더 3명이 고정 3문항으로 첫인상을 남깁니다.
+  현재 잔액: <strong>{{ user.vibes_balance }}</strong>
+</p>
+
+{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+<form method="post" action="/submissions" class="form">
+  <label>
+    배포 URL
+    <input type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
+  </label>
+  <label>
+    제목
+    <input type="text" name="title" maxlength="255" placeholder="서비스를 한 줄로 소개해주세요" value="{{ form.title or '' }}" required>
+  </label>
+  <label>
+    설명
+    <textarea name="description" rows="5" placeholder="어떤 서비스인지, 어떤 부분을 중점적으로 봐줬으면 하는지 적어주세요." required>{{ form.description or '' }}</textarea>
+  </label>
+  <button class="btn" type="submit">등록하기 (Vibes -3)</button>
+</form>
+{% endblock %}
