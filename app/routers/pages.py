@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, require_user
 from app.models import Response, Submission, SubmissionStatus, User
 from app.templating import templates
 
@@ -51,4 +51,37 @@ def index(
     ]
     return templates.TemplateResponse(
         request, "index.html", {"user": user, "boards": boards}
+    )
+
+
+@router.get("/me")
+def my_page(
+    request: Request,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    response_count = (
+        select(func.count(Response.id))
+        .where(Response.submission_id == Submission.id)
+        .scalar_subquery()
+    )
+    my_submissions = db.execute(
+        select(Submission, response_count.label("count"))
+        .where(Submission.requester_id == user.id)
+        .order_by(Submission.created_at.desc())
+    ).all()
+    my_responses = db.scalars(
+        select(Response)
+        .options(joinedload(Response.submission))
+        .where(Response.responder_id == user.id)
+        .order_by(Response.created_at.desc())
+    ).all()
+    return templates.TemplateResponse(
+        request,
+        "me.html",
+        {
+            "user": user,
+            "my_submissions": my_submissions,
+            "my_responses": my_responses,
+        },
     )

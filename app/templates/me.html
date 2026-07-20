@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}마이페이지 — VibeCheck{% endblock %}
+
+{% block content %}
+<h1>마이페이지</h1>
+<p class="notice">
+  <strong>{{ user.github_username }}</strong>님의 Vibes 잔액:
+  <strong>⚡ {{ user.vibes_balance }}</strong>
+</p>
+
+<section>
+  <h2>내가 올린 요청</h2>
+  {% if not my_submissions %}
+    <p class="empty">아직 올린 요청이 없습니다.
+      <a href="/submissions/new">첫 요청을 등록해보세요</a> (Vibes 3 차감)</p>
+  {% endif %}
+  <ul class="cards">
+    {% for submission, count in my_submissions %}
+    <li class="card">
+      <div class="card-top">
+        <h3>{{ submission.title }}</h3>
+        <span class="badge">
+          {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% else %}대기{% endif %}
+          · 응답 {{ count }}/{{ submission.responses_needed }}
+        </span>
+      </div>
+      <div class="card-meta">
+        <span class="card-by">{{ submission.created_at.strftime("%Y-%m-%d") }}</span>
+        <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>내가 남긴 응답</h2>
+  {% if not my_responses %}
+    <p class="empty">아직 남긴 응답이 없습니다. <a href="/">게시판에서 응답하고 Vibes를 모아보세요</a> (+1)</p>
+  {% endif %}
+  <ul class="cards">
+    {% for r in my_responses %}
+    <li class="card">
+      <div class="card-top">
+        <h3>{{ r.submission.title }}</h3>
+        <span class="badge">흥미 {{ r.answer_2_interest_score }}/5</span>
+      </div>
+      <p class="card-desc">{{ r.answer_1_understanding }}</p>
+      <div class="card-meta">
+        <span class="card-by">{{ r.created_at.strftime("%Y-%m-%d") }} · +1 Vibes</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
