@@ -3,20 +3,24 @@
 {% block title %}마이페이지 — VibeCheck{% endblock %}
 
 {% block content %}
-<h1>마이페이지</h1>
-<div class="profile-card card">
-  <span class="avatar avatar-lg">{{ user.github_username[:1] | upper }}</span>
-  <div>
-    <strong>{{ user.github_username }}</strong>
-    <p class="muted">보유 Vibes</p>
-  </div>
-  <span class="vibes vibes-lg">⚡ {{ user.vibes_balance }}</span>
-</div>
+<header class="page-heading">
+  <p class="section-kicker">MY VIBE STATION</p>
+  <h1>연료를 모으고,<br><span>다음 빌드로.</span></h1>
+</header>
 
-<section>
-  <h2>Vibes 내역 <span class="hint">(최근 20건 · 모든 증감은 원장 기록)</span></h2>
+<section class="profile-card card" aria-label="프로필과 Vibes 잔액">
+  <span class="avatar avatar-lg">{{ user.github_username[:1] | upper }}</span>
+  <div><strong>{{ user.github_username }}</strong><p class="muted">GITHUB MAKER · READY TO SHIP</p></div>
+  <span class="vibes vibes-lg"><span class="vibes-label">CURRENT FUEL</span><strong>⚡ {{ user.vibes_balance }}</strong></span>
+</section>
+
+<section class="dashboard-section">
+  <div class="section-head">
+    <div><p class="section-kicker">FUEL LOG</p><h2>Vibes 내역</h2></div>
+    <span class="section-count">최근 20건 · 원장 기록</span>
+  </div>
   {% if not ledger %}
-    <div class="empty"><p>아직 내역이 없습니다.</p></div>
+    <div class="empty"><span class="empty-code">NO FUEL LOG</span><p>아직 내역이 없습니다.</p></div>
   {% else %}
   <div class="card ledger-card">
     <table class="ledger">
@@ -39,17 +43,21 @@
   {% endif %}
 </section>
 
-<section>
-  <h2>내가 올린 요청</h2>
+<section class="dashboard-section">
+  <div class="section-head">
+    <div><p class="section-kicker">MY BUILDS</p><h2>내가 올린 요청</h2></div>
+    <span class="section-count">{{ my_submissions | length }} BUILDS</span>
+  </div>
   {% if not my_submissions %}
     <div class="empty">
-      <span class="empty-emoji">📝</span>
-      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 요청을 등록해보세요</a> (⚡3 차감)</p>
+      <span class="empty-code">NOTHING SHIPPED YET</span>
+      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 요청을 점화해보세요</a> (⚡3 차감)</p>
     </div>
   {% endif %}
   <ul class="cards">
     {% for submission, count in my_submissions %}
     <li class="card">
+      <div class="card-signal"><span>MY BUILD</span><span class="card-id">#{{ submission.id }}</span></div>
       <div class="card-top">
         <h3>{{ submission.title }}</h3>
         <span class="badge badge--{{ submission.status.value }}">
@@ -57,26 +65,35 @@
           · {{ count }}/{{ submission.responses_needed }}
         </span>
       </div>
+      <div class="heat-meter" title="응답 {{ count }}/{{ submission.responses_needed }}">
+        <span class="heat-label">FEEDBACK HEAT</span>
+        <span class="dots" aria-hidden="true">{% for i in range(submission.responses_needed) %}<span class="dot {% if i < count %}filled{% endif %}"></span>{% endfor %}</span>
+        <strong>{{ count }}/{{ submission.responses_needed }}</strong>
+      </div>
       <div class="card-meta">
-        <span class="card-by">{{ submission.created_at.strftime("%Y-%m-%d") }}</span>
-        <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기</a>
+        <span class="card-by">SHIPPED · {{ submission.created_at.strftime("%Y-%m-%d") }}</span>
+        <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
       </div>
     </li>
     {% endfor %}
   </ul>
 </section>
 
-<section>
-  <h2>내가 남긴 응답</h2>
+<section class="dashboard-section">
+  <div class="section-head">
+    <div><p class="section-kicker">MISSIONS DONE</p><h2>내가 남긴 응답</h2></div>
+    <span class="section-count">{{ my_responses | length }} CHECKS</span>
+  </div>
   {% if not my_responses %}
     <div class="empty">
-      <span class="empty-emoji">💬</span>
+      <span class="empty-code">NO MISSION YET</span>
       <p>아직 남긴 응답이 없습니다.<br><a href="/">게시판에서 응답하고 Vibes를 모아보세요</a> (⚡+1)</p>
     </div>
   {% endif %}
   <ul class="cards">
     {% for r in my_responses %}
     <li class="card">
+      <div class="card-signal"><span>MISSION COMPLETE</span><span class="done">⚡+1</span></div>
       <div class="card-top">
         <h3>{{ r.submission.title }}</h3>
         <span class="stars" title="흥미 {{ r.answer_2_interest_score }}/5">
@@ -85,7 +102,7 @@
       </div>
       <p class="card-desc">{{ r.answer_1_understanding }}</p>
       <div class="card-meta">
-        <span class="card-by">{{ r.created_at.strftime("%Y-%m-%d") }} · ⚡+1 적립</span>
+        <span class="card-by">CHECKED · {{ r.created_at.strftime("%Y-%m-%d") }}</span>
       </div>
     </li>
     {% endfor %}

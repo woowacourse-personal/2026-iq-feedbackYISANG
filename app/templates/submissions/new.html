@@ -3,28 +3,48 @@
 {% block title %}피드백 요청하기 — VibeCheck{% endblock %}
 
 {% block content %}
-<h1>피드백 요청하기</h1>
-<p class="notice">
-  등록하면 <strong>Vibes 3</strong>이 차감되고, 다른 코더 3명이 고정 3문항으로 첫인상을 남깁니다.
-  현재 잔액: <strong>{{ user.vibes_balance }}</strong>
-</p>
+<div class="page-shell">
+  <header class="page-heading">
+    <p class="section-kicker">IGNITION REQUEST</p>
+    <h1>내 서비스에<br><span>불을 붙여.</span></h1>
+    <p class="page-lead">링크와 짧은 맥락만 남겨주세요. 다른 바이브 코더 3명이 직접 써보고, 수정할 수 없는 고정 3문항으로 첫인상을 보냅니다.</p>
+  </header>
 
-{% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+  {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
 
-{# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(⚡-6)을 막는다 #}
-<form method="post" action="/submissions" class="form" hx-disabled-elt="find button">
-  <label>
-    배포 URL
-    <input type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
-  </label>
-  <label>
-    제목
-    <input type="text" name="title" maxlength="255" placeholder="서비스를 한 줄로 소개해주세요" value="{{ form.title or '' }}" required>
-  </label>
-  <label>
-    설명
-    <textarea name="description" rows="5" placeholder="어떤 서비스인지, 어떤 부분을 중점적으로 봐줬으면 하는지 적어주세요." required>{{ form.description or '' }}</textarea>
-  </label>
-  <button class="btn" type="submit">등록하기 (Vibes -3)</button>
-</form>
+  <div class="form-layout">
+    <div class="form-panel">
+      {# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(⚡-6)을 막는다 #}
+      <form method="post" action="/submissions" class="form" hx-disabled-elt="find button">
+        <label for="submission-url">
+          <span class="field-label"><span>배포 URL</span><span class="field-number">01 · LINK</span></span>
+          <input id="submission-url" type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
+        </label>
+        <label for="submission-title">
+          <span class="field-label"><span>서비스 제목</span><span class="field-number">02 · NAME</span></span>
+          <input id="submission-title" type="text" name="title" maxlength="255" placeholder="한 번에 기억되는 이름을 적어주세요" value="{{ form.title or '' }}" required>
+        </label>
+        <label for="submission-description">
+          <span class="field-label"><span>어떤 서비스인가요?</span><span class="field-number">03 · CONTEXT</span></span>
+          <textarea id="submission-description" name="description" rows="6" placeholder="서비스가 해결하는 문제와 특히 확인하고 싶은 첫인상을 알려주세요." required>{{ form.description or '' }}</textarea>
+        </label>
+        <div class="form-actions">
+          <span class="hint">등록과 동시에 ⚡3이 차감되며 응답 수집이 시작됩니다.</span>
+          <button class="btn btn-lg" type="submit">지금 점화하기 <span>⚡-3</span></button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="fuel-card" aria-label="Vibes 연료 현황">
+      <p class="fuel-card__label">CURRENT FUEL</p>
+      <p class="fuel-card__balance">⚡ {{ user.vibes_balance }}</p>
+      <div class="fuel-track" aria-hidden="true"><span{% if user.vibes_balance < 3 %} style="width: {{ (user.vibes_balance / 3 * 100) | round }}%"{% endif %}></span></div>
+      {% if user.vibes_balance >= 3 %}
+        <p class="fuel-card__copy"><strong>점화 준비 완료.</strong><br>요청 1건에는 연료 3이 필요합니다.</p>
+      {% else %}
+        <p class="fuel-card__copy"><strong>연료가 부족해요.</strong><br>다른 서비스를 테스트하면 ⚡1을 얻습니다.</p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
 {% endblock %}

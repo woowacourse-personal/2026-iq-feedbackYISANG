@@ -3,71 +3,94 @@
 {% block title %}결과 — {{ submission.title }} — VibeCheck{% endblock %}
 
 {% block content %}
-<h1>피드백 결과</h1>
+<div class="page-shell">
+  <header class="page-heading">
+    <p class="section-kicker">FIRST IMPACT REPORT</p>
+    <h1>첫인상에서<br><span>신호를 찾아.</span></h1>
+    <p class="page-lead">좋았다는 말보다 어디서 이해했고, 무엇에 끌렸으며, 어디서 망설였는지를 확인하세요.</p>
+  </header>
 
-<div class="card result-summary">
-  <div class="card-top">
-    <h3>{{ submission.title }}</h3>
-    <span class="badge badge--{{ submission.status.value }}">
-      {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% else %}대기{% endif %}
-      · {{ responses | length }}/{{ submission.responses_needed }}
-    </span>
+  <div class="result-grid">
+    <section class="card result-summary">
+      <div class="card-signal">
+        <span>BUILD REPORT</span><span class="card-id">#{{ submission.id }}</span>
+      </div>
+      <div class="card-top">
+        <h3>{{ submission.title }}</h3>
+        <span class="badge badge--{{ submission.status.value }}">
+          {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% else %}대기{% endif %}
+          · {{ responses | length }}/{{ submission.responses_needed }}
+        </span>
+      </div>
+      <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">{{ submission.url }} <span aria-hidden="true">↗</span></a>
+      {% if avg_score is not none %}
+      <div class="result-metric">
+        <span class="avg-number">{{ avg_score }}</span>
+        <div>
+          <span class="avg-label">/ 5 평균 흥미 점수</span>
+          <span class="stars">{% for i in range(1, 6) %}{% if i <= avg_score | round %}★{% else %}☆{% endif %}{% endfor %}</span>
+        </div>
+      </div>
+      <div class="dist">
+        {% for score, cnt in score_counts.items() %}
+        <div class="dist-row">
+          <span class="dist-label">{{ score }}★</span>
+          <div class="dist-bar"><span style="width: {{ (cnt / responses|length * 100) | round }}%"></span></div>
+          <span class="dist-count">{{ cnt }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="result-metric">
+        <span class="avg-number">0</span>
+        <div><span class="avg-label">첫 번째 신호를 기다리는 중</span></div>
+      </div>
+      {% endif %}
+    </section>
+
+    <aside class="card price-box">
+      <h3>PRICE SIGNAL · 지불 의향 모아보기</h3>
+      {% if price_opinions %}
+      <ul>
+        {% for opinion in price_opinions %}<li>{{ opinion }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p>아직 가격에 대한 신호가 없습니다. 응답이 도착하면 여기에 모아드려요.</p>
+      {% endif %}
+    </aside>
   </div>
-  <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">
-    🔗 {{ submission.url }}
-  </a>
-  {% if avg_score is not none %}
-  <div class="avg-score">
-    <span class="avg-number">{{ avg_score }}</span>
-    <span class="avg-label">/ 5 평균 흥미 점수</span>
-    <span class="stars">{% for i in range(1, 6) %}{% if i <= avg_score | round %}★{% else %}☆{% endif %}{% endfor %}</span>
+
+  <div class="section-head">
+    <div><p class="section-kicker">RAW SIGNALS</p><h2>도착한 첫인상</h2></div>
+    <span class="section-count">{{ responses | length }} / {{ submission.responses_needed }} RECEIVED</span>
   </div>
-  <div class="dist">
-    {% for score, cnt in score_counts.items() %}
-    <div class="dist-row">
-      <span class="dist-label">{{ score }}★</span>
-      <div class="dist-bar"><span style="width: {{ (cnt / responses|length * 100) | round }}%"></span></div>
-      <span class="dist-count">{{ cnt }}</span>
+
+  {% if not responses %}
+    <div class="empty">
+      <span class="empty-code">WAITING FOR SIGNAL</span>
+      <p>아직 도착한 응답이 없습니다.<br>응답이 모이면 여기에 표시됩니다.</p>
     </div>
-    {% endfor %}
-  </div>
   {% endif %}
-</div>
 
-{% if price_opinions %}
-<div class="card price-box">
-  <h3>💸 지불 의향 모아보기</h3>
-  <ul>
-    {% for opinion in price_opinions %}
-    <li>{{ opinion }}</li>
+  <div class="response-list">
+    {% for r in responses %}
+    <article class="card response-card">
+      <div class="card-top">
+        <h3>IMPACT {{ "%02d" | format(loop.index) }}</h3>
+        <span class="stars" title="흥미 {{ r.answer_2_interest_score }}/5">
+          {%- for i in range(1, 6) %}{% if i <= r.answer_2_interest_score %}★{% else %}☆{% endif %}{% endfor -%}
+        </span>
+      </div>
+      <dl class="answer">
+        <dt>01 · 어떤 서비스로 이해되었나요?</dt>
+        <dd>{{ r.answer_1_understanding }}</dd>
+        <dt>02 · 점수를 준 이유</dt>
+        <dd>{{ r.answer_2_reason }}</dd>
+        <dt>03 · 지불 의향</dt>
+        <dd>{{ r.answer_3_price_sensitivity or "(답변 없음)" }}</dd>
+      </dl>
+    </article>
     {% endfor %}
-  </ul>
-</div>
-{% endif %}
-
-{% if not responses %}
-  <div class="empty">
-    <span class="empty-emoji">📮</span>
-    <p>아직 도착한 응답이 없습니다.<br>응답이 모이면 여기에 표시됩니다.</p>
   </div>
-{% endif %}
-
-{% for r in responses %}
-<div class="card response-card">
-  <div class="card-top">
-    <h3>응답 {{ loop.index }}</h3>
-    <span class="stars" title="흥미 {{ r.answer_2_interest_score }}/5">
-      {%- for i in range(1, 6) %}{% if i <= r.answer_2_interest_score %}★{% else %}☆{% endif %}{% endfor -%}
-    </span>
-  </div>
-  <dl class="answer">
-    <dt>💡 어떤 서비스로 이해되었나요?</dt>
-    <dd>{{ r.answer_1_understanding }}</dd>
-    <dt>🎯 점수를 준 이유</dt>
-    <dd>{{ r.answer_2_reason }}</dd>
-    <dt>💸 지불 의향</dt>
-    <dd>{{ r.answer_3_price_sensitivity or "(답변 없음)" }}</dd>
-  </dl>
 </div>
-{% endfor %}
 {% endblock %}
