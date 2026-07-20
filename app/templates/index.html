@@ -21,40 +21,5 @@
   {% if user %}<a class="btn" href="/submissions/new">+ 피드백 요청하기</a>{% endif %}
 </section>
 
-{% if not boards %}
-  <div class="empty">
-    <span class="empty-emoji">🕊️</span>
-    <p>아직 피드백을 기다리는 요청이 없습니다.<br>첫 요청을 올려보세요!</p>
-  </div>
-{% endif %}
-
-<ul class="cards">
-  {% for item in boards %}
-  <li class="card">
-    <div class="card-top">
-      <h3>{{ item.submission.title }}</h3>
-      <span class="dots" title="응답 {{ item.count }}/{{ item.submission.responses_needed }}">
-        {% for i in range(item.submission.responses_needed) %}<span class="dot {% if i < item.count %}filled{% endif %}"></span>{% endfor %}
-      </span>
-    </div>
-    <a class="card-url" href="{{ item.submission.url }}" target="_blank" rel="noopener noreferrer">
-      🔗 {{ item.submission.url }}
-    </a>
-    <p class="card-desc">{{ item.submission.description }}</p>
-    <div class="card-meta">
-      <span class="card-by">
-        <span class="avatar">{{ item.submission.requester.github_username[:1] | upper }}</span>
-        {{ item.submission.requester.github_username }}
-      </span>
-      {% if item.is_mine %}
-        <a class="btn btn-ghost" href="/submissions/{{ item.submission.id }}/result">내 요청 · 결과 보기</a>
-      {% elif item.responded %}
-        <span class="done">✓ 응답 완료</span>
-      {% elif user %}
-        <a class="btn" href="/submissions/{{ item.submission.id }}/respond">응답하기 ⚡+1</a>
-      {% endif %}
-    </div>
-  </li>
-  {% endfor %}
-</ul>
+{% include "partials/board.html" %}
 {% endblock %}
