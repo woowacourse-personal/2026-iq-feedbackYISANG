@@ -22,7 +22,7 @@
 
 {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
 
-<form method="post" action="/submissions/{{ submission.id }}/respond" class="form">
+<form method="post" action="/submissions/{{ submission.id }}/respond" class="form" hx-disabled-elt="find button">
   <label>
     1. 이 서비스가 무엇을 하는 서비스로 이해되었나요? <span class="hint">(공백 제외 15자 이상)</span>
     <textarea name="answer_1" rows="3" required minlength="15" placeholder="첫 화면만 보고 이해한 내용을 솔직하게 적어주세요.">{{ form.answer_1 or '' }}</textarea>

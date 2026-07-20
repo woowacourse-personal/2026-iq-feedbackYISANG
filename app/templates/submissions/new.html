@@ -11,7 +11,8 @@
 
 {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
 
-<form method="post" action="/submissions" class="form">
+{# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(⚡-6)을 막는다 #}
+<form method="post" action="/submissions" class="form" hx-disabled-elt="find button">
   <label>
     배포 URL
     <input type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
