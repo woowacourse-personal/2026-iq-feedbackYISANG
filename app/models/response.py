@@ -22,7 +22,9 @@ class Response(Base):
     __tablename__ = "responses"
     __table_args__ = (
         # 동일 유저의 동일 submission 중복 응답 차단 (절대 원칙 4)
-        UniqueConstraint("submission_id", "responder_id", name="submission_responder"),
+        UniqueConstraint(
+            "submission_id", "responder_id", name="uq_responses_submission_responder"
+        ),
         CheckConstraint(
             "answer_2_interest_score BETWEEN 1 AND 5", name="interest_score_range"
         ),
