@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import require_user
+from app.flash import flash
 from app.models import Response, Submission, User
 from app.services import submissions as submission_service
 from app.services.submissions import SubmissionError
@@ -47,6 +48,7 @@ def create_submission(
         db.rollback()
         error = str(e)
     else:
+        flash(request, "요청이 등록됐습니다 (⚡-3). 응답 3건이 모이면 완료돼요.")
         return RedirectResponse(f"/submissions/{submission.id}/result", status_code=303)
 
     return templates.TemplateResponse(
@@ -79,6 +81,7 @@ def respond_form(
         db, submission=submission, responder=user
     )
     if blocked is not None:
+        flash(request, blocked, "error")
         return RedirectResponse("/", status_code=303)
     return templates.TemplateResponse(
         request,
@@ -126,6 +129,7 @@ def submit_response(
                 },
             },
         )
+    flash(request, "응답이 등록됐습니다! ⚡+1 적립")
     return RedirectResponse("/", status_code=303)
 
 

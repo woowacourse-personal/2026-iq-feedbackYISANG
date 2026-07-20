@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
+from app.flash import flash
 from app.models import User
 from app.services import vibes
 
@@ -85,6 +86,7 @@ def github_callback(
         gh_user = user_res.json()
 
     user = db.scalar(select(User).where(User.github_id == gh_user["id"]))
+    is_new_user = user is None
     if user is None:
         user = User(
             github_id=gh_user["id"],
@@ -100,10 +102,15 @@ def github_callback(
     db.commit()
 
     request.session["user_id"] = user.id
+    if is_new_user:
+        flash(request, f"가입 완료! ⚡3이 지급됐어요. 환영합니다, {user.github_username}님!")
+    else:
+        flash(request, f"다시 오셨네요, {user.github_username}님!")
     return RedirectResponse("/")
 
 
 @router.get("/logout")
 def logout(request: Request):
     request.session.clear()
+    flash(request, "로그아웃 됐습니다.", "info")
     return RedirectResponse("/")
