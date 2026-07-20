@@ -43,10 +43,16 @@ def github_login(request: Request):
 @router.get("/github/callback")
 def github_callback(
     request: Request,
-    code: str,
-    state: str,
+    code: str | None = None,
+    state: str | None = None,
+    error: str | None = None,
     db: Session = Depends(get_db),
 ):
+    # 사용자가 GitHub 인가 화면에서 거부하면 code 없이 error 파라미터로 돌아온다.
+    if error is not None or code is None or state is None:
+        request.session.pop("oauth_state", None)
+        return RedirectResponse("/")
+
     saved_state = request.session.pop("oauth_state", None)
     if saved_state is None or saved_state != state:
         raise HTTPException(status_code=400, detail="잘못된 OAuth state입니다.")
