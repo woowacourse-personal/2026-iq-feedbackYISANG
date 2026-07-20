@@ -5,38 +5,47 @@
 {% block content %}
 <h1>피드백 결과</h1>
 
-<div class="card">
+<div class="card result-summary">
   <div class="card-top">
     <h3>{{ submission.title }}</h3>
-    <span class="badge">
-      {% if submission.status.value == "completed" %}완료{% else %}수집 중{% endif %}
-      · 응답 {{ responses | length }}/{{ submission.responses_needed }}
+    <span class="badge badge--{{ submission.status.value }}">
+      {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% else %}대기{% endif %}
+      · {{ responses | length }}/{{ submission.responses_needed }}
     </span>
   </div>
   <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">
-    {{ submission.url }}
+    🔗 {{ submission.url }}
   </a>
   {% if avg_score is not none %}
-  <p class="avg-score">평균 흥미 점수: <strong>{{ avg_score }}</strong> / 5</p>
+  <div class="avg-score">
+    <span class="avg-number">{{ avg_score }}</span>
+    <span class="avg-label">/ 5 평균 흥미 점수</span>
+    <span class="stars">{% for i in range(1, 6) %}{% if i <= avg_score | round %}★{% else %}☆{% endif %}{% endfor %}</span>
+  </div>
   {% endif %}
 </div>
 
 {% if not responses %}
-  <p class="empty">아직 도착한 응답이 없습니다. 응답이 모이면 여기에 표시됩니다.</p>
+  <div class="empty">
+    <span class="empty-emoji">📮</span>
+    <p>아직 도착한 응답이 없습니다.<br>응답이 모이면 여기에 표시됩니다.</p>
+  </div>
 {% endif %}
 
 {% for r in responses %}
 <div class="card response-card">
   <div class="card-top">
     <h3>응답 {{ loop.index }}</h3>
-    <span class="badge">흥미 {{ r.answer_2_interest_score }}/5</span>
+    <span class="stars" title="흥미 {{ r.answer_2_interest_score }}/5">
+      {%- for i in range(1, 6) %}{% if i <= r.answer_2_interest_score %}★{% else %}☆{% endif %}{% endfor -%}
+    </span>
   </div>
   <dl class="answer">
-    <dt>1. 어떤 서비스로 이해되었나요?</dt>
+    <dt>💡 어떤 서비스로 이해되었나요?</dt>
     <dd>{{ r.answer_1_understanding }}</dd>
-    <dt>2. 점수를 준 이유</dt>
+    <dt>🎯 점수를 준 이유</dt>
     <dd>{{ r.answer_2_reason }}</dd>
-    <dt>3. 지불 의향</dt>
+    <dt>💸 지불 의향</dt>
     <dd>{{ r.answer_3_price_sensitivity or "(답변 없음)" }}</dd>
   </dl>
 </div>

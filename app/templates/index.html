@@ -1,20 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %}
+{% if not user %}
+<section class="hero">
+  <p class="hero-eyebrow">배포했는데 아무도 안 써보나요?</p>
+  <h1>당신의 사이드 프로젝트,<br><span class="accent">첫인상</span>이 궁금하지 않나요?</h1>
+  <p class="hero-sub">
+    배포 링크를 올리면 다른 바이브 코더 3명이 고정 3문항으로 솔직한 첫인상을 남깁니다.<br>
+    남의 서비스를 테스트해주고 <strong>Vibes</strong>를 벌어 내 요청에 쓰세요.
+  </p>
+  <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 — 가입 시 ⚡3 지급</a>
+</section>
+{% endif %}
+
 <section class="board-head">
-  <h1>피드백을 기다리는 서비스</h1>
-  {% if user %}
-    <p>다른 코더의 서비스를 테스트해주면 <strong>Vibes +1</strong>을 받아요.</p>
-  {% else %}
-    <p>
-      배포 링크를 올리면 다른 바이브 코더들이 고정 3문항으로 첫인상 피드백을 남깁니다.<br>
-      GitHub로 로그인하면 바로 시작할 수 있어요 (가입 시 <strong>Vibes 3</strong> 지급).
-    </p>
-  {% endif %}
+  <div>
+    <h2>피드백을 기다리는 서비스</h2>
+    {% if user %}<p class="muted">다른 코더의 서비스를 테스트해주면 <strong>⚡+1</strong>을 받아요.</p>{% endif %}
+  </div>
+  {% if user %}<a class="btn" href="/submissions/new">+ 피드백 요청하기</a>{% endif %}
 </section>
 
 {% if not boards %}
-  <p class="empty">아직 피드백을 기다리는 요청이 없습니다. 첫 요청을 올려보세요!</p>
+  <div class="empty">
+    <span class="empty-emoji">🕊️</span>
+    <p>아직 피드백을 기다리는 요청이 없습니다.<br>첫 요청을 올려보세요!</p>
+  </div>
 {% endif %}
 
 <ul class="cards">
@@ -22,20 +33,25 @@
   <li class="card">
     <div class="card-top">
       <h3>{{ item.submission.title }}</h3>
-      <span class="badge">응답 {{ item.count }}/{{ item.submission.responses_needed }}</span>
+      <span class="dots" title="응답 {{ item.count }}/{{ item.submission.responses_needed }}">
+        {% for i in range(item.submission.responses_needed) %}<span class="dot {% if i < item.count %}filled{% endif %}"></span>{% endfor %}
+      </span>
     </div>
     <a class="card-url" href="{{ item.submission.url }}" target="_blank" rel="noopener noreferrer">
-      {{ item.submission.url }}
+      🔗 {{ item.submission.url }}
     </a>
     <p class="card-desc">{{ item.submission.description }}</p>
     <div class="card-meta">
-      <span class="card-by">by {{ item.submission.requester.github_username }}</span>
+      <span class="card-by">
+        <span class="avatar">{{ item.submission.requester.github_username[:1] | upper }}</span>
+        {{ item.submission.requester.github_username }}
+      </span>
       {% if item.is_mine %}
         <a class="btn btn-ghost" href="/submissions/{{ item.submission.id }}/result">내 요청 · 결과 보기</a>
       {% elif item.responded %}
-        <span class="done">응답 완료 ✓</span>
+        <span class="done">✓ 응답 완료</span>
       {% elif user %}
-        <a class="btn" href="/submissions/{{ item.submission.id }}/respond">응답하기 (+1)</a>
+        <a class="btn" href="/submissions/{{ item.submission.id }}/respond">응답하기 ⚡+1</a>
       {% endif %}
     </div>
   </li>

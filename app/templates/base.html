@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}VibeCheck{% endblock %}</title>
+  <title>{% block title %}VibeCheck — 첫인상 피드백 품앗이{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <script src="https://unpkg.com/htmx.org@2.0.6"></script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body hx-boost="true">
   <header class="site-header">
-    <a class="logo" href="/">VibeCheck</a>
+    <a class="logo" href="/"><span class="logo-mark">⚡</span>Vibe<em>Check</em></a>
     <nav>
       {% if user %}
         <span class="vibes" title="Vibes 잔액">⚡ {{ user.vibes_balance }}</span>
-        <a href="/submissions/new">피드백 요청</a>
-        <a href="/me">마이페이지</a>
-        <a href="/auth/logout">로그아웃</a>
+        <a class="nav-link" href="/submissions/new">피드백 요청</a>
+        <a class="nav-link" href="/me">마이페이지</a>
+        <a class="nav-link nav-muted" href="/auth/logout">로그아웃</a>
       {% else %}
         {# 외부(github.com) 리다이렉트로 이어지므로 부스트 없이 전체 페이지 이동 #}
         <a class="btn" href="/auth/github/login" hx-boost="false">GitHub로 로그인</a>
@@ -25,5 +27,8 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">
+    <p>⚡ VibeCheck — 바이브 코더들의 첫인상 피드백 품앗이</p>
+  </footer>
 </body>
 </html>
