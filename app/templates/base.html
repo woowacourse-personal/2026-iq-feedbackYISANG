@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VibeCheck{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@2.0.6"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="/">VibeCheck</a>
+    <nav>
+      {% if request.session.get("user_id") %}
+        <a href="/me">마이페이지</a>
+        <a href="/auth/logout">로그아웃</a>
+      {% else %}
+        <a class="btn" href="/auth/github/login">GitHub로 로그인</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
