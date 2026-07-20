@@ -22,8 +22,28 @@
     <span class="avg-label">/ 5 평균 흥미 점수</span>
     <span class="stars">{% for i in range(1, 6) %}{% if i <= avg_score | round %}★{% else %}☆{% endif %}{% endfor %}</span>
   </div>
+  <div class="dist">
+    {% for score, cnt in score_counts.items() %}
+    <div class="dist-row">
+      <span class="dist-label">{{ score }}★</span>
+      <div class="dist-bar"><span style="width: {{ (cnt / responses|length * 100) | round }}%"></span></div>
+      <span class="dist-count">{{ cnt }}</span>
+    </div>
+    {% endfor %}
+  </div>
   {% endif %}
 </div>
+
+{% if price_opinions %}
+<div class="card price-box">
+  <h3>💸 지불 의향 모아보기</h3>
+  <ul>
+    {% for opinion in price_opinions %}
+    <li>{{ opinion }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
 
 {% if not responses %}
   <div class="empty">

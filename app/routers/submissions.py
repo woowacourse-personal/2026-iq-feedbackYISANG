@@ -155,6 +155,14 @@ def result_page(
         if responses
         else None
     )
+    score_counts = {score: 0 for score in range(5, 0, -1)}
+    for r in responses:
+        score_counts[r.answer_2_interest_score] += 1
+    price_opinions = [
+        r.answer_3_price_sensitivity
+        for r in responses
+        if r.answer_3_price_sensitivity
+    ]
     return templates.TemplateResponse(
         request,
         "submissions/result.html",
@@ -163,5 +171,7 @@ def result_page(
             "submission": submission,
             "responses": responses,
             "avg_score": avg_score,
+            "score_counts": score_counts,
+            "price_opinions": price_opinions,
         },
     )

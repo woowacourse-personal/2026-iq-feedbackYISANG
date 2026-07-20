@@ -532,6 +532,40 @@ li.card:hover {
 
 .avg-score .stars { margin-left: auto; font-size: 1.2rem; }
 
+.dist { margin-top: 0.9rem; display: grid; gap: 0.35rem; }
+
+.dist-row {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr 1.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dist-label { color: var(--text-muted); font-size: 0.82rem; font-weight: 700; text-align: right; }
+
+.dist-bar {
+  height: 0.55rem;
+  background: #eef0f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dist-bar span {
+  display: block;
+  height: 100%;
+  background: var(--grad);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.dist-count { color: var(--text-muted); font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.price-box { margin-bottom: 1.25rem; }
+
+.price-box h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+
+.price-box ul { margin: 0; padding-left: 1.2rem; color: var(--text-soft); line-height: 1.8; }
+
 .response-card { margin-top: 1rem; }
 
 .answer { margin: 0; }
