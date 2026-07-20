@@ -13,13 +13,24 @@ from app.routers import auth, pages, submissions
 from app.templating import templates
 
 if settings.session_secret in ("dev-secret-change-me", "change-me"):
+    if settings.is_production:
+        # 공개된 기본 키로는 세션 쿠키를 누구나 위조할 수 있으므로 기동을 거부한다.
+        raise RuntimeError(
+            "프로덕션에서는 SESSION_SECRET을 반드시 설정해야 합니다. "
+            "`openssl rand -hex 32` 결과를 환경변수로 넣어주세요."
+        )
     logging.getLogger(__name__).warning(
         "SESSION_SECRET이 기본값입니다. 이 키를 아는 사람은 세션 쿠키를 위조해 "
         "임의 유저로 로그인할 수 있으므로 배포 전 반드시 변경하세요."
     )
 
 app = FastAPI(title="VibeCheck")
-app.add_middleware(SessionMiddleware, secret_key=settings.session_secret)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.session_secret,
+    # 프로덕션(HTTPS)에서는 세션 쿠키를 Secure로 제한한다
+    https_only=settings.is_production,
+)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(auth.router)
