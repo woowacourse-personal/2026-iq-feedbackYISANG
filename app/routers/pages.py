@@ -4,10 +4,16 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
 from app.dependencies import get_current_user, require_user
-from app.models import Response, Submission, SubmissionStatus, User
+from app.models import Response, Submission, SubmissionStatus, User, VibesLedger
 from app.templating import templates
 
 router = APIRouter()
+
+VIBES_REASON_LABELS = {
+    "signup_bonus": "가입 보너스",
+    "submission_cost": "피드백 요청 등록",
+    "response_reward": "응답 보상",
+}
 
 
 @router.get("/")
@@ -76,6 +82,12 @@ def my_page(
         .where(Response.responder_id == user.id)
         .order_by(Response.created_at.desc())
     ).all()
+    ledger = db.scalars(
+        select(VibesLedger)
+        .where(VibesLedger.user_id == user.id)
+        .order_by(VibesLedger.created_at.desc(), VibesLedger.id.desc())
+        .limit(20)
+    ).all()
     return templates.TemplateResponse(
         request,
         "me.html",
@@ -83,5 +95,7 @@ def my_page(
             "user": user,
             "my_submissions": my_submissions,
             "my_responses": my_responses,
+            "ledger": ledger,
+            "reason_labels": VIBES_REASON_LABELS,
         },
     )

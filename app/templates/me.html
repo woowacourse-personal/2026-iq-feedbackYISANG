@@ -14,6 +14,32 @@
 </div>
 
 <section>
+  <h2>Vibes 내역 <span class="hint">(최근 20건 · 모든 증감은 원장 기록)</span></h2>
+  {% if not ledger %}
+    <div class="empty"><p>아직 내역이 없습니다.</p></div>
+  {% else %}
+  <div class="card ledger-card">
+    <table class="ledger">
+      <thead>
+        <tr><th>일시</th><th>내용</th><th class="num">증감</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in ledger %}
+        <tr>
+          <td class="ledger-date">{{ entry.created_at.strftime("%m/%d %H:%M") }}</td>
+          <td>{{ reason_labels.get(entry.reason.value, entry.reason.value) }}</td>
+          <td class="num {% if entry.delta > 0 %}plus{% else %}minus{% endif %}">
+            {{ "+" if entry.delta > 0 }}{{ entry.delta }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</section>
+
+<section>
   <h2>내가 올린 요청</h2>
   {% if not my_submissions %}
     <div class="empty">
