@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.database import get_db
 from app.dependencies import get_current_user, require_user
 from app.models import Response, Submission, SubmissionStatus, User, VibesLedger
+from app.services import expiration, reputation
 from app.templating import templates
 
 router = APIRouter()
@@ -13,6 +14,7 @@ VIBES_REASON_LABELS = {
     "signup_bonus": "가입 보너스",
     "submission_cost": "피드백 요청 등록",
     "response_reward": "응답 보상",
+    "submission_refund": "미사용 응답 환불",
 }
 
 
@@ -24,6 +26,11 @@ def index(
     user: User | None = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    # 예약 작업 사이에도 만료된 요청이 게시판에 남지 않도록 작은 배치를
+    # 먼저 정리한다. 각 요청의 상태 변경과 환불은 expiration 서비스에서
+    # 한 트랜잭션으로 처리된다.
+    expiration.expire_due_submissions(db, limit=5)
+
     if filter_ not in ("all", "available"):
         filter_ = "all"
     if sort not in ("latest", "closing"):
@@ -113,6 +120,8 @@ def my_page(
         .order_by(VibesLedger.created_at.desc(), VibesLedger.id.desc())
         .limit(20)
     ).all()
+    reputation_summary = reputation.profile_summary(db, user_id=user.id)
+    low_quality_feedback = reputation.recent_low_feedback(db, user_id=user.id)
     return templates.TemplateResponse(
         request,
         "me.html",
@@ -122,5 +131,8 @@ def my_page(
             "my_responses": my_responses,
             "ledger": ledger,
             "reason_labels": VIBES_REASON_LABELS,
+            "reputation": reputation_summary,
+            "low_quality_feedback": low_quality_feedback,
+            "quality_reason_labels": reputation.QUALITY_REASON_LABELS,
         },
     )

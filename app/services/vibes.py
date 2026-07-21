@@ -67,6 +67,15 @@ def apply_delta(
 
 def grant_signup_bonus(db: Session, user: User) -> VibesLedger | None:
     """가입 보너스 +3. 이미 지급된 유저에게는 다시 지급하지 않는다(멱등)."""
+    # 조회-삽입 사이의 경쟁을 막는다. partial unique index도 마지막 방어선으로
+    # 두지만, 행 잠금 뒤 확인하면 정상적인 동시 호출이 IntegrityError로 끝나지
+    # 않고 두 번째 호출이 None을 돌려줄 수 있다.
+    db.execute(
+        select(User)
+        .where(User.id == user.id)
+        .with_for_update(key_share=True)
+        .execution_options(populate_existing=True)
+    ).scalar_one()
     already = db.scalar(
         select(VibesLedger.id).where(
             VibesLedger.user_id == user.id,

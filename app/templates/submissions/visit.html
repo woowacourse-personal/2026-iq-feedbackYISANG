@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}서비스 열기 — VibeCheck{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+  <header class="page-heading">
+    <p class="section-kicker">TARGET LOCKED · READY TO TEST</p>
+    <h1>새 탭 준비 완료.<br><span>이제 직접 부딪혀보세요.</span></h1>
+    <p class="page-lead">방문 시작 시각을 기록했습니다. 아래 버튼으로 서비스를 열고 최소 45초 동안 실제 화면과 기능을 확인해주세요.</p>
+  </header>
+
+  <article class="card mission-source">
+    <div class="card-signal">
+      <span class="signal-live"><i></i> EXTERNAL SERVICE</span>
+      <span class="card-id">#{{ submission.id }}</span>
+    </div>
+    <div class="card-top"><h3>{{ submission.title }}</h3></div>
+    <span class="card-url">{{ submission.url }}</span>
+    <p class="card-desc">외부 서비스는 이 새 탭에서 열립니다. 확인을 마치면 원래 VibeCheck 탭으로 돌아가 응답을 완성하세요.</p>
+    <a id="visit-target" class="btn btn-lg" href="{{ submission.url }}" target="_self" rel="noopener noreferrer">서비스로 이동하기 <span aria-hidden="true">↗</span></a>
+  </article>
+</div>
+{% endblock %}

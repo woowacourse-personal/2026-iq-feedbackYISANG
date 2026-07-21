@@ -1,11 +1,20 @@
 import pytest
+from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 
 from app.models import Response, SubmissionStatus, VibesLedger, VibesReason
 from app.services import submissions as submission_service
+from app.services import review_attempts
 from app.services.submissions import SubmissionError
 
-VALID_ANSWER_1 = "메모와 회고를 이어주는 기록 서비스로 이해했습니다."
+VALID_ANSWER_1 = (
+    "메모와 회고를 날짜별로 연결하고 검색과 공유까지 지원하는 "
+    "개인 기록 서비스로 이해했습니다."
+)
+VALID_REASON = (
+    "첫 화면에서 기록 흐름과 검색 기능의 쓰임이 구체적으로 보여 "
+    "흥미로웠습니다."
+)
 
 
 def _make_submission(db, make_user):
@@ -21,11 +30,26 @@ def _make_submission(db, make_user):
 
 
 def _respond(db, submission, responder, **overrides):
+    opened_at = datetime.now(UTC) - timedelta(seconds=60)
+    attempt = review_attempts.get_or_create_attempt(
+        db,
+        submission_id=submission.id,
+        reviewer_id=responder.id,
+        now=opened_at,
+    )
+    review_attempts.mark_target_opened(
+        db,
+        attempt_id=attempt.id,
+        submission_id=submission.id,
+        reviewer_id=responder.id,
+        now=opened_at,
+    )
     kwargs = {
         "answer_1": VALID_ANSWER_1,
         "score": 4,
-        "reason_text": "컨셉이 명확해서 흥미로웠습니다.",
+        "reason_text": VALID_REASON,
         "price_opinion": None,
+        "review_attempt_id": attempt.id,
     }
     kwargs.update(overrides)
     return submission_service.submit_response(
@@ -52,7 +76,7 @@ def test_응답_시_Vibes_1_적립과_collecting_전환(db, make_user):
     assert submission.status == SubmissionStatus.collecting
 
 
-def test_15자_미만_답변_거부(db, make_user):
+def test_30자_미만_답변_거부(db, make_user):
     _, submission = _make_submission(db, make_user)
     responder = make_user(balance=0)
 
@@ -64,6 +88,85 @@ def test_15자_미만_답변_거부(db, make_user):
     assert db.scalar(select(Response)) is None
     db.refresh(responder)
     assert responder.vibes_balance == 0
+
+
+def test_2번_이유_20자_미만_거부(db, make_user):
+    _, submission = _make_submission(db, make_user)
+    responder = make_user(balance=0)
+
+    with pytest.raises(SubmissionError, match="20자"):
+        _respond(db, submission, responder, reason_text="그냥 좋아 보입니다")
+    db.rollback()
+
+    assert db.scalar(select(Response)) is None
+    db.refresh(responder)
+    assert responder.vibes_balance == 0
+
+
+def test_같은_리뷰어의_정규화된_복사_답변_차단(db, make_user):
+    _, first_submission = _make_submission(db, make_user)
+    responder = make_user(balance=0)
+    _respond(db, first_submission, responder)
+
+    _, second_submission = _make_submission(db, make_user)
+    with pytest.raises(SubmissionError, match="이전에 제출한 답변과 내용이 같습니다"):
+        _respond(
+            db,
+            second_submission,
+            responder,
+            answer_1=VALID_ANSWER_1.replace(" ", "   ") + "!!",
+            reason_text=VALID_REASON.replace(" ", "\n") + "...",
+        )
+    db.rollback()
+
+    assert len(db.scalars(select(Response.id)).all()) == 1
+    db.refresh(responder)
+    assert responder.vibes_balance == 1
+
+
+def test_같은_템플릿에_글자_두개만_붙인_답변도_차단(db, make_user):
+    _, first_submission = _make_submission(db, make_user)
+    responder = make_user(balance=0)
+    _respond(db, first_submission, responder)
+
+    _, second_submission = _make_submission(db, make_user)
+    with pytest.raises(SubmissionError, match="글자 몇 개만 바꾼"):
+        _respond(
+            db,
+            second_submission,
+            responder,
+            answer_1=VALID_ANSWER_1 + "일",
+            reason_text=VALID_REASON + "이",
+        )
+    db.rollback()
+
+    assert len(db.scalars(select(Response.id)).all()) == 1
+    db.refresh(responder)
+    assert responder.vibes_balance == 1
+
+
+def test_실제_주제와_근거가_다른_답변은_허용(db, make_user):
+    _, first_submission = _make_submission(db, make_user)
+    responder = make_user(balance=0)
+    _respond(db, first_submission, responder)
+
+    _, second_submission = _make_submission(db, make_user)
+    second = _respond(
+        db,
+        second_submission,
+        responder,
+        answer_1=(
+            "반려동물의 예방접종 기록을 날짜별로 관리하고 주변 동물병원 예약까지 "
+            "연결해주는 보호자용 건강 서비스로 이해했습니다."
+        ),
+        reason_text=(
+            "예방접종 예정일과 병원 예약 버튼이 한 화면에 연결되어 다음 행동을 "
+            "바로 선택할 수 있다는 점이 유용했습니다."
+        ),
+    )
+
+    assert second.submission_id == second_submission.id
+    assert len(db.scalars(select(Response.id)).all()) == 2
 
 
 def test_중복_응답_차단(db, make_user):

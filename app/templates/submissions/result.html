@@ -18,11 +18,24 @@
       <div class="card-top">
         <h3>{{ submission.title }}</h3>
         <span class="badge badge--{{ submission.status.value }}">
-          {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% else %}대기{% endif %}
+          {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% elif submission.status.value == "expired" %}만료{% elif submission.status.value == "cancelled" %}취소{% else %}대기{% endif %}
           · {{ responses | length }}/{{ submission.responses_needed }}
         </span>
       </div>
       <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">{{ submission.url }} <span aria-hidden="true">↗</span></a>
+      {% if submission.status.value in ["pending", "collecting"] %}
+      <div class="submission-lifecycle">
+        <p>응답 기한 {{ submission.expires_at.strftime("%Y.%m.%d %H:%M") }} · 미사용 응답 슬롯은 만료 또는 취소 시 자동 환불됩니다.</p>
+        <form method="post" action="/submissions/{{ submission.id }}/cancel" hx-disabled-elt="find button">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-ghost" type="submit">요청 취소하고 미사용 Vibes 환불</button>
+        </form>
+      </div>
+      {% elif submission.status.value == "expired" %}
+      <p class="submission-lifecycle">응답 기한이 지나 닫혔습니다. 모이지 않은 응답 수만큼 Vibes가 환불됐어요.</p>
+      {% elif submission.status.value == "cancelled" %}
+      <p class="submission-lifecycle">취소된 요청입니다. 모이지 않은 응답 수만큼 Vibes가 환불됐어요.</p>
+      {% endif %}
       {% if avg_score is not none %}
       <div class="result-metric">
         <span class="avg-number">{{ avg_score }}</span>
@@ -89,6 +102,46 @@
         <dt>03 · 지불 의향</dt>
         <dd>{{ r.answer_3_price_sensitivity or "(답변 없음)" }}</dd>
       </dl>
+      <section class="quality-rating" aria-label="응답 품질 평가">
+        {% if r.quality_rating %}
+        <div class="quality-rating__done">
+          <span class="quality-rating__eyebrow">QUALITY CHECKED</span>
+          <strong>{{ r.quality_rating.score }} / 5</strong>
+          <span>이 피드백의 구체성과 활용도를 평가했습니다.</span>
+        </div>
+        {% else %}
+        <div class="quality-rating__head">
+          <div>
+            <span class="quality-rating__eyebrow">RATE THE SIGNAL</span>
+            <h4>이 피드백은 얼마나 쓸모 있었나요?</h4>
+          </div>
+          <p>서비스를 칭찬했는지가 아니라, 구체적이고 개선에 활용할 수 있는지를 평가해주세요.</p>
+        </div>
+        <form method="post" action="/submissions/{{ submission.id }}/responses/{{ r.id }}/rating" class="quality-rating__form" hx-disabled-elt="find button">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <fieldset class="quality-score-options">
+            <legend class="sr-only">응답 품질 점수</legend>
+            {% for n in [1, 2, 3, 4, 5] %}
+            <label><input type="radio" name="quality_score" value="{{ n }}" required><span>{{ n }}</span></label>
+            {% endfor %}
+          </fieldset>
+          <div class="quality-rating__details">
+            <label>
+              <span>평가 사유 <small>1~2점은 필수</small></span>
+              <select name="quality_reason">
+                <option value="">사유를 선택해주세요</option>
+                {% for reason, label in quality_reasons.items() %}<option value="{{ reason.value }}">{{ label }}</option>{% endfor %}
+              </select>
+            </label>
+            <label>
+              <span>구체적인 설명 <small>1~2점은 공백 제외 20자 이상</small></span>
+              <textarea name="quality_comment" rows="3" placeholder="어떤 점이 유용했거나 부족했는지 근거를 남겨주세요."></textarea>
+            </label>
+          </div>
+          <button class="btn btn-ghost" type="submit">품질 평가 보내기 <span aria-hidden="true">↗</span></button>
+        </form>
+        {% endif %}
+      </section>
     </article>
     {% endfor %}
   </div>

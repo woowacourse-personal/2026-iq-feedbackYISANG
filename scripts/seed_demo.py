@@ -9,11 +9,14 @@
 멱등: 이미 시드된 경우(github_id 900001 존재) 아무것도 하지 않는다.
 """
 
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.models import Submission, SubmissionStatus, User
 from app.services import submissions as submission_service
+from app.services import review_attempts
 from app.services import vibes
 
 DEMO_USERS = [
@@ -101,8 +104,26 @@ def main() -> None:
                 )
                 if blocked:
                     continue
+                opened_at = datetime.now(UTC) - timedelta(minutes=1)
+                attempt = review_attempts.get_or_create_attempt(
+                    db,
+                    submission_id=submission.id,
+                    reviewer_id=user.id,
+                    now=opened_at,
+                )
+                review_attempts.mark_target_opened(
+                    db,
+                    attempt_id=attempt.id,
+                    submission_id=submission.id,
+                    reviewer_id=user.id,
+                    now=opened_at,
+                )
                 submission_service.submit_response(
-                    db, submission_id=submission.id, responder=user, **answer
+                    db,
+                    submission_id=submission.id,
+                    responder=user,
+                    review_attempt_id=attempt.id,
+                    **answer,
                 )
             db.refresh(submission)
             print(

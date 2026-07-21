@@ -16,13 +16,17 @@
       <span class="card-id">#{{ submission.id }}</span>
     </div>
     <div class="card-top"><h3>{{ submission.title }}</h3></div>
-    <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">{{ submission.url }} <span aria-hidden="true">↗</span></a>
+    <span class="card-url">{{ submission.url }}</span>
     <p class="card-desc">{{ submission.description }}</p>
-    <a class="btn btn-ghost" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">서비스 열고 테스트하기 <span aria-hidden="true">↗</span></a>
+    <form method="post" action="/submissions/{{ submission.id }}/visit" target="_blank" rel="noopener" hx-boost="false" class="visit-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
+      <button class="btn btn-ghost" type="submit">서비스 열고 테스트하기 <span aria-hidden="true">↗</span></button>
+    </form>
   </article>
 
   <div class="mission-intro">
-    <div><strong>3 QUESTIONS · ONE HONEST IMPACT</strong><span>서비스를 먼저 사용한 뒤 아래 미션을 완료하세요.</span></div>
+    <div><strong>3 QUESTIONS · ONE HONEST IMPACT</strong><span>서비스를 열고 최소 45초 이상 직접 확인한 뒤 미션을 완료하세요.</span></div>
     <strong>REWARD ⚡+1</strong>
   </div>
 
@@ -30,12 +34,14 @@
 
   <div class="form-panel">
     <form method="post" action="/submissions/{{ submission.id }}/respond" class="form" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
       <section class="question-card">
         <div class="question-head">
           <span class="question-number">01</span>
-          <label for="answer-1">이 서비스가 무엇을 하는 서비스로 이해되었나요?<span class="hint">공백 제외 15자 이상</span></label>
+          <label for="answer-1">이 서비스가 무엇을 하는 서비스로 이해되었나요?<span class="hint">공백 제외 30자 이상 · 직접 본 화면과 기능을 적어주세요</span></label>
         </div>
-        <textarea id="answer-1" name="answer_1" rows="4" required minlength="15" placeholder="첫 화면과 첫 사용 경험에서 이해한 내용을 구체적으로 적어주세요.">{{ form.answer_1 or '' }}</textarea>
+        <textarea id="answer-1" name="answer_1" rows="4" required minlength="30" placeholder="첫 화면과 첫 사용 경험에서 이해한 내용을 구체적으로 적어주세요.">{{ form.answer_1 or '' }}</textarea>
       </section>
 
       <fieldset class="question-card score-field">
@@ -54,8 +60,8 @@
         </div>
         <div class="score-caption"><span>전혀 관심 없음</span><span>당장 쓰고 싶음</span></div>
         <label for="score-reason">
-          <span class="field-label"><span>왜 그 점수를 골랐나요?</span><span class="field-number">REASON</span></span>
-          <textarea id="score-reason" name="reason" rows="4" required placeholder="끌렸던 지점과 망설여진 지점을 솔직하게 알려주세요.">{{ form.reason or '' }}</textarea>
+          <span class="field-label"><span>왜 그 점수를 골랐나요?</span><span class="field-number">공백 제외 20자 이상</span></span>
+          <textarea id="score-reason" name="reason" rows="4" required minlength="20" placeholder="끌렸던 지점과 망설여진 지점을 실제 화면이나 기능을 근거로 알려주세요.">{{ form.reason or '' }}</textarea>
         </label>
       </fieldset>
 

@@ -1,5 +1,6 @@
 import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.models import Submission, SubmissionStatus, VibesLedger, VibesReason
 from app.services import submissions as submission_service
@@ -66,3 +67,70 @@ def test_잘못된_URL_거부(db, make_user):
     db.rollback()
     db.refresh(user)
     assert user.vibes_balance == 3
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://example.com",
+        "https://localhost:8000",
+        "https://127.0.0.1/admin",
+        "https://10.0.0.1",
+        "https://[::1]/",
+        "https://user:password@example.com",
+        "https://service.internal",
+        "https://example.com:99999",
+        "https://example.com/line\nbreak",
+    ],
+)
+def test_비공개_또는_위험한_URL_거부(db, make_user, url):
+    user = make_user(balance=3)
+
+    with pytest.raises(SubmissionError):
+        submission_service.create_submission(
+            db,
+            requester=user,
+            url=url,
+            title="제목",
+            description="설명",
+        )
+    db.rollback()
+
+    assert db.scalar(select(Submission)) is None
+    db.refresh(user)
+    assert user.vibes_balance == 3
+
+
+def test_설명_5000자_초과_거부(db, make_user):
+    user = make_user(balance=3)
+
+    with pytest.raises(SubmissionError, match="5,000자"):
+        submission_service.create_submission(
+            db,
+            requester=user,
+            url="https://example.com",
+            title="제목",
+            description="가" * 5_001,
+        )
+    db.rollback()
+
+    assert db.scalar(select(Submission)) is None
+    db.refresh(user)
+    assert user.vibes_balance == 3
+
+
+def test_응답_필요_수는_DB에서도_3으로_고정한다(db, make_user):
+    requester = make_user(balance=0)
+    db.add(
+        Submission(
+            requester_id=requester.id,
+            url="https://example.com",
+            title="잘못된 응답 수",
+            description="고정 3건 규칙을 DB에서도 검증합니다.",
+            responses_needed=2,
+        )
+    )
+
+    with pytest.raises(IntegrityError):
+        db.commit()
+    db.rollback()

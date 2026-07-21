@@ -1,14 +1,77 @@
 import pytest
+import re
+from datetime import UTC, datetime, timedelta
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+from uuid import UUID
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from app.database import SessionLocal
 from app.dependencies import get_current_user
 from app.main import app
-from app.models import Response, User
+from app.models import Response, ReviewAttempt, SubmissionStatus, User
+from app.services import review_attempts
 from app.services import submissions as submission_service
 
-VALID_ANSWER_1 = "메모와 회고를 이어주는 기록 서비스로 이해했습니다."
+VALID_ANSWER_1 = (
+    "메모와 회고를 날짜별로 연결하고 검색과 공유까지 지원하는 "
+    "개인 기록 서비스로 이해했습니다."
+)
+VALID_REASON = (
+    "첫 화면에서 기록 흐름과 검색 기능의 쓰임이 구체적으로 보여 "
+    "흥미로웠습니다."
+)
+
+
+class _VisitFlowParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.visit_form: dict[str, str | None] | None = None
+        self.visit_link: dict[str, str | None] | None = None
+        self.form_actions: list[str] = []
+
+    def handle_starttag(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> None:
+        attributes = dict(attrs)
+        if tag == "form":
+            action = attributes.get("action") or ""
+            self.form_actions.append(action)
+            if action.endswith("/visit"):
+                self.visit_form = attributes
+        elif tag == "a" and attributes.get("id") == "visit-target":
+            self.visit_link = attributes
+
+
+def _csrf_token(html: str) -> str:
+    match = re.search(r'<meta name="csrf-token" content="([^"]+)">', html)
+    assert match is not None
+    return match.group(1)
+
+
+def _attempt_id(html: str) -> str:
+    match = re.search(r'name="attempt_id" value="([^"]+)"', html)
+    assert match is not None
+    return match.group(1)
+
+
+def _ready_attempt(db, submission, responder):
+    opened_at = datetime.now(UTC) - timedelta(seconds=60)
+    attempt = review_attempts.get_or_create_attempt(
+        db,
+        submission_id=submission.id,
+        reviewer_id=responder.id,
+        now=opened_at,
+    )
+    review_attempts.mark_target_opened(
+        db,
+        attempt_id=attempt.id,
+        submission_id=submission.id,
+        reviewer_id=responder.id,
+        now=opened_at,
+    )
+    return attempt
 
 
 @pytest.fixture
@@ -55,6 +118,7 @@ def test_비로그인_요청_등록_폼은_로그인으로_리다이렉트(clien
 def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     user = make_user(balance=3)
     login(user)
+    csrf_token = _csrf_token(client.get("/submissions/new").text)
 
     res = client.post(
         "/submissions",
@@ -62,6 +126,7 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
             "url": "https://example.com",
             "title": "내 서비스",
             "description": "봐주세요",
+            "csrf_token": csrf_token,
         },
         follow_redirects=False,
     )
@@ -75,6 +140,7 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
 def test_잔액_부족_시_등록_폼에_에러_표시(client, login, make_user):
     user = make_user(balance=0)
     login(user)
+    csrf_token = _csrf_token(client.get("/submissions/new").text)
 
     res = client.post(
         "/submissions",
@@ -82,6 +148,7 @@ def test_잔액_부족_시_등록_폼에_에러_표시(client, login, make_user)
             "url": "https://example.com",
             "title": "내 서비스",
             "description": "봐주세요",
+            "csrf_token": csrf_token,
         },
     )
 
@@ -106,14 +173,16 @@ def test_결과_페이지_인사이트_렌더링(client, login, make_user, db):
     submission = _create_submission(db, requester)
     for score, price in [(4, "월 3,000원까지는 낼 수 있어요"), (5, None)]:
         responder = make_user(balance=0)
+        attempt = _ready_attempt(db, submission, responder)
         submission_service.submit_response(
             db,
             submission_id=submission.id,
             responder=responder,
             answer_1=VALID_ANSWER_1,
             score=score,
-            reason_text="흥미로웠습니다.",
+            reason_text=VALID_REASON,
             price_opinion=price,
+            review_attempt_id=attempt.id,
         )
     login(requester)
 
@@ -126,22 +195,71 @@ def test_결과_페이지_인사이트_렌더링(client, login, make_user, db):
     assert "월 3,000원까지는 낼 수 있어요" in res.text
 
 
-def test_응답_폼_15자_미만_거부와_성공_흐름(client, login, make_user, db):
+def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_user, db):
     requester = make_user(balance=3)
     submission = _create_submission(db, requester)
     responder = make_user(balance=0)
     login(responder)
+    form_page = client.get(f"/submissions/{submission.id}/respond")
+    csrf_token = _csrf_token(form_page.text)
+    attempt_id = _attempt_id(form_page.text)
+    respond_parser = _VisitFlowParser()
+    respond_parser.feed(form_page.text)
+    assert respond_parser.visit_form is not None
+    assert respond_parser.visit_form["method"] == "post"
+    assert respond_parser.visit_form["target"] == "_blank"
+    assert respond_parser.visit_form["rel"] == "noopener"
+    assert respond_parser.visit_form["hx-boost"] == "false"
+
+    visit = client.post(
+        f"/submissions/{submission.id}/visit",
+        data={"csrf_token": csrf_token, "attempt_id": attempt_id},
+        follow_redirects=False,
+    )
+    assert visit.status_code == 200
+    assert visit.request.url.path == f"/submissions/{submission.id}/visit"
+    assert "location" not in visit.headers
+    assert "form-action 'self'" in visit.headers["content-security-policy"]
+
+    visit_parser = _VisitFlowParser()
+    visit_parser.feed(visit.text)
+    assert visit_parser.visit_link is not None
+    assert visit_parser.visit_link["href"] == submission.url
+    assert visit_parser.visit_link["target"] == "_self"
+    assert set((visit_parser.visit_link["rel"] or "").split()) == {
+        "noopener",
+        "noreferrer",
+    }
+    assert all(not urlsplit(action).netloc for action in visit_parser.form_actions)
+
+    attempt = db.get(ReviewAttempt, UUID(attempt_id))
+    assert attempt is not None
+    assert attempt.target_opened_at is not None
+    attempt.target_opened_at = datetime.now(UTC) - timedelta(seconds=60)
+    db.commit()
 
     short = client.post(
         f"/submissions/{submission.id}/respond",
-        data={"answer_1": "짧아요", "score": 4, "reason": "좋아요"},
+        data={
+            "answer_1": "짧아요",
+            "score": 4,
+            "reason": "좋아요",
+            "csrf_token": csrf_token,
+            "attempt_id": attempt_id,
+        },
     )
     assert short.status_code == 200
-    assert "15자 이상" in short.text
+    assert "30자 이상" in short.text
 
     ok = client.post(
         f"/submissions/{submission.id}/respond",
-        data={"answer_1": VALID_ANSWER_1, "score": 4, "reason": "좋아요"},
+        data={
+            "answer_1": VALID_ANSWER_1,
+            "score": 4,
+            "reason": VALID_REASON,
+            "csrf_token": csrf_token,
+            "attempt_id": attempt_id,
+        },
         follow_redirects=False,
     )
     assert ok.status_code == 303
@@ -172,3 +290,46 @@ def test_404는_HTML_에러_페이지(client):
     res = client.get("/nonexistent")
     assert res.status_code == 404
     assert "페이지를 찾을 수 없어요" in res.text
+
+
+def test_요청자_취소_라우트는_미사용_Vibes를_환불(
+    client, login, make_user, db
+):
+    requester = make_user(balance=3)
+    submission = _create_submission(db, requester)
+    login(requester)
+    csrf_token = _csrf_token(
+        client.get(f"/submissions/{submission.id}/result").text
+    )
+
+    res = client.post(
+        f"/submissions/{submission.id}/cancel",
+        data={"csrf_token": csrf_token},
+        follow_redirects=False,
+    )
+
+    assert res.status_code == 303
+    assert res.headers["location"] == f"/submissions/{submission.id}/result"
+    db.refresh(submission)
+    db.refresh(requester)
+    assert submission.status == SubmissionStatus.cancelled
+    assert requester.vibes_balance == 3
+
+
+def test_다른_사용자는_요청을_취소할_수_없음(client, login, make_user, db):
+    requester = make_user(balance=3)
+    submission = _create_submission(db, requester)
+    stranger = make_user(balance=3)
+    login(stranger)
+    csrf_token = _csrf_token(client.get("/").text)
+
+    res = client.post(
+        f"/submissions/{submission.id}/cancel",
+        data={"csrf_token": csrf_token},
+    )
+
+    assert res.status_code == 403
+    db.refresh(submission)
+    db.refresh(requester)
+    assert submission.status == SubmissionStatus.pending
+    assert requester.vibes_balance == 0
