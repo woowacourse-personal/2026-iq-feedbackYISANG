@@ -367,7 +367,10 @@ h3 { letter-spacing: -0.025em; }
 }
 
 .hero-eyebrow span:first-child { color: var(--cobalt-deep); }
-.hero h1 { max-width: 760px; }
+.hero h1 {
+  max-width: 760px;
+  word-break: keep-all;
+}
 
 .hero .accent {
   position: relative;
@@ -392,6 +395,7 @@ h3 { letter-spacing: -0.025em; }
   color: var(--text-soft);
   font-size: 1rem;
   line-height: 1.85;
+  word-break: keep-all;
 }
 
 .hero-actions {
@@ -842,6 +846,7 @@ li.card:hover { border-color: var(--cobalt); transform: translateY(-2px); }
   margin: 1rem 0 0;
   color: var(--text-soft);
   line-height: 1.75;
+  word-break: keep-all;
 }
 
 .form-layout {

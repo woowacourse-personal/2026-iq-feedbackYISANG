@@ -12,7 +12,9 @@ def test_index_returns_200():
     assert res.status_code == 200
     assert "FEEDBACK YISANG" in res.text
     assert "피드백, 그 이상." in res.text
-    assert "만든 사람의 의도와," in res.text
+    assert "만든 사람의<br>의도와," in res.text
+    assert "문장으로 남깁니다.<br>" in res.text
+    assert "피드백 3개로" in res.text
     assert "WINGS 03" in res.text
     assert "날개 3개" in res.text
     assert "Vibes" not in res.text
