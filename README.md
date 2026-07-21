@@ -72,9 +72,14 @@ http://localhost:8000 에서 확인할 수 있습니다.
 pytest
 ```
 
+테스트는 실제 PostgreSQL에서 원장 음수 방지, 중복 보상, 동시 만료 환불,
+평판 제한·회복, CSRF, OAuth 오류 처리까지 검증합니다.
+
 ## 배포 (Railway)
 
-프로덕션 이미지는 [Dockerfile](Dockerfile) 기반이며, 기동 시 `alembic upgrade head`를 자동 적용합니다.
+프로덕션 이미지는 [Dockerfile](Dockerfile) 기반입니다. 마이그레이션은
+[`railway.toml`](railway.toml)의 **pre-deploy command**에서 한 번만 실행되고,
+성공한 뒤 애플리케이션 프로세스가 시작됩니다.
 
 ```bash
 railway login                 # 브라우저 인증
@@ -89,22 +94,60 @@ railway up                    # Dockerfile 빌드·배포
 |---|---|
 | `ENVIRONMENT` | `production` (기본 세션키 기동 거부 + Secure 쿠키) |
 | `SESSION_SECRET` | `openssl rand -hex 32` 결과 |
-| `DATABASE_URL` | `postgresql+psycopg://` 접두사로 맞춘 Postgres URL* |
+| `DATABASE_URL` | Railway Postgres URL (`postgresql://` 또는 `postgresql+psycopg://`)* |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | **프로덕션용 GitHub OAuth App** (로컬용과 분리 권장) |
 | `GITHUB_OAUTH_REDIRECT_URI` | `https://<도메인>/auth/github/callback` |
+| `ALLOWED_HOSTS` | 커스텀 공개 도메인 목록 (콤마 구분, Railway 필수 호스트는 항상 자동 합침) |
+| `REPUTATION_ENFORCEMENT_ENABLED` | 초기에는 `false`; 평판 분포 검토 후 `true` |
 
-> \* Railway가 주는 `DATABASE_URL`은 `postgresql://` 형식이므로
-> `postgresql+psycopg://`로 접두사를 바꿔 넣어야 합니다.
-> 예: `${{Postgres.DATABASE_URL}}`을 참조하되 접두사만 수정.
+> \* Railway가 주는 `postgresql://` URL은 애플리케이션이 설치된 psycopg3용
+> `postgresql+psycopg://`로 안전하게 정규화합니다. 명시적인 psycopg3 URL을
+> 직접 넣어도 됩니다.
 
 배포 후 GitHub OAuth App의 **Authorization callback URL**을
 `https://<도메인>/auth/github/callback`으로 설정해야 로그인이 동작합니다.
+
+Railway는 `/readyz`가 DB 연결까지 확인해 200을 반환한 배포만 트래픽에
+연결합니다. `/healthz`는 프로세스 생존 여부만 확인합니다. Uvicorn 기본 access
+log는 비활성화하고 애플리케이션이 쿼리스트링·쿠키·폼 본문을 제외한 JSON
+로그와 `X-Request-ID`를 기록합니다.
+
+운영에서는 `/docs`, `/redoc`, `/openapi.json`이 비활성화됩니다. 커스텀 도메인은
+`ALLOWED_HOSTS=vibecheck.example.com`처럼 추가하세요.
+`healthcheck.railway.app`과 `*.up.railway.app`은 설정값과 무관하게 항상 허용됩니다.
+
+staging은 운영과 별도 PostgreSQL·GitHub OAuth App을 사용하세요. 배포 순서는
+DB snapshot → staging migration/test → staging smoke test → production pre-deploy
+migration → `/readyz` 확인입니다. 이번 스키마는 신규 enum 상태와 원장 사유를
+사용하므로 운영 migration 뒤 이전 애플리케이션 이미지로 되돌리는 방식은
+지원하지 않습니다. 장애 시에는 데이터를 보존한 **forward-fix**를 우선하고,
+스키마까지 되돌려야 하는 재해 복구 상황에서는 배포 직전 DB snapshot 전체를
+복원합니다. 운영 데이터에 `alembic downgrade`를 직접 실행하지 마세요.
+
+만료 요청은 게시판 진입 시에도 소규모로 정리되며, 운영에서는 아래 명령을
+Railway Cron으로 주기 실행하세요.
+
+```bash
+python -m scripts.expire_submissions --limit 100
+```
 
 ## Vibes 규칙
 
 - 가입 시 **+3** 지급
 - 요청 등록 시 **-3** 차감 (응답 3건 기준)
 - 응답 완료 시 **+1** 적립
+- 14일 내 모이지 않은 응답은 슬롯당 **+1** 부분 환불
 - 잔액 부족 시 요청 등록 불가
 
 모든 잔액 변경은 `vibes_ledger` 원장 기록을 통해서만 일어납니다.
+
+## 응답 품질과 평판
+
+- 고정 3문항은 수정할 수 없습니다.
+- 1번 답변은 공백 제외 30자, 흥미 점수 이유는 20자 이상입니다.
+- 서비스 링크를 연 뒤 최소 45초가 지나야 제출할 수 있습니다.
+- 정규화한 복사 답변과 24시간 12건 초과 보상은 차단합니다.
+- 요청자는 응답의 긍정·부정이 아닌 구체성·이해도·실행 가능성을 1~5점으로
+  평가합니다. 1~2점은 사유와 20자 설명이 필수입니다.
+- 평판은 최소 5개 평가와 서로 다른 요청자 3명부터 계산되며 공개되지 않습니다.
+- 제한 상태에서도 기존 요청, 응답 작성, 이미 지급된 Vibes는 유지됩니다.
