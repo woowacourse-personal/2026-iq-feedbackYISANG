@@ -37,16 +37,32 @@
       </a>
       <nav aria-label="주요 메뉴">
         {% if user %}
-          <span class="vibes" role="img" title="날개 잔액" aria-label="날개 잔액 {{ user.vibes_balance }}개">
-            <i class="wing-mark" aria-hidden="true"></i>
-            <strong aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</strong>
-          </span>
           <a class="nav-link nav-link--hot" href="/submissions/new"{% if request.url.path == "/submissions/new" %} aria-current="page"{% endif %}>피드백 요청</a>
-          <a class="nav-link" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}>내 기록</a>
-          <form class="nav-logout" method="post" action="/auth/logout">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="nav-link nav-muted nav-button" type="submit">로그아웃</button>
-          </form>
+          <details class="account-menu"{% if request.url.path == "/me" %} data-active="true"{% endif %}>
+            <summary class="account-trigger">
+              <span class="account-trigger__avatar" aria-hidden="true">{{ user.github_username[:1] | upper }}</span>
+              <span>마이</span>
+              <i class="account-chevron" aria-hidden="true"></i>
+            </summary>
+            <div class="account-panel">
+              <div class="account-identity">
+                <span class="avatar">{{ user.github_username[:1] | upper }}</span>
+                <span class="account-identity__copy">
+                  <small>GitHub 계정</small>
+                  <strong title="{{ user.github_username }}">@{{ user.github_username }}</strong>
+                </span>
+              </div>
+              <div class="account-balance">
+                <span>보유 날개</span>
+                <span class="wing-token" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</b></span>
+              </div>
+              <a class="account-action" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}><span>내 기록</span><span aria-hidden="true">→</span></a>
+              <form class="account-logout" method="post" action="/auth/logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="account-action account-action--logout" type="submit">로그아웃</button>
+              </form>
+            </div>
+          </details>
         {% else %}
           {# 외부(github.com) 리다이렉트로 이어지므로 부스트 없이 전체 페이지 이동 #}
           <a class="btn btn--header" href="/auth/github/login" hx-boost="false">GitHub로 시작하기</a>

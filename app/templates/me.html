@@ -7,12 +7,6 @@
   <h1>받은 피드백과,<br><span>내가 남긴 문장들.</span></h1>
 </header>
 
-<section class="profile-card card" aria-label="프로필과 날개 잔액">
-  <span class="avatar avatar-lg">{{ user.github_username[:1] | upper }}</span>
-  <div><strong>{{ user.github_username }}</strong></div>
-  <span class="vibes vibes-lg" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><span class="vibes-label" aria-hidden="true">보유 날개</span><i class="wing-mark" aria-hidden="true"></i><strong aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</strong></span>
-</section>
-
 <section class="reputation-card card" aria-label="비공개 응답 품질 평판">
   <div class="reputation-card__signal">
     <strong class="reputation-card__title">응답 품질</strong>
@@ -81,7 +75,7 @@
           <td class="ledger-date">{{ entry.created_at.strftime("%m/%d %H:%M") }}</td>
           <td>{{ reason_labels.get(entry.reason.value, entry.reason.value) }}</td>
           <td class="num {% if entry.delta > 0 %}plus{% else %}minus{% endif %}">
-            <span class="wing-token" role="img" aria-label="날개 {{ entry.delta | abs }}개 {% if entry.delta > 0 %}적립{% else %}차감{% endif %}"><i class="wing-mark" aria-hidden="true"></i><b aria-hidden="true">{{ "+" if entry.delta > 0 }}{{ entry.delta }}</b></span>
+            <span class="wing-token" role="img" aria-label="날개 {{ entry.delta | abs }}개 {% if entry.delta > 0 %}적립{% else %}차감{% endif %}"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">{{ "+" if entry.delta > 0 }}{{ entry.delta }}</b></span>
           </td>
         </tr>
         {% endfor %}
@@ -131,7 +125,7 @@
   </div>
   {% if not my_responses %}
     <div class="empty">
-      <p>아직 남긴 응답이 없습니다.<br><a href="/">열려 있는 요청에 응답해보세요</a> <span class="wing-token" role="img" aria-label="보상 날개 1개"><i class="wing-mark" aria-hidden="true"></i><b aria-hidden="true">+1</b></span></p>
+      <p>아직 남긴 응답이 없습니다.<br><a href="/">열려 있는 요청에 응답해보세요</a> <span class="wing-token" role="img" aria-label="보상 날개 1개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">+1</b></span></p>
     </div>
   {% endif %}
   <ul class="cards">

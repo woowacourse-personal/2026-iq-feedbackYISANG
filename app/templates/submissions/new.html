@@ -31,14 +31,14 @@
         </label>
         <div class="form-actions">
           <span class="hint">등록 즉시 응답 수집이 시작됩니다.</span>
-          <button class="btn btn-lg" type="submit" aria-label="피드백 요청하기, 날개 3개 사용">피드백 요청하기 <span class="wing-token" aria-hidden="true"><i class="wing-mark" aria-hidden="true"></i><b>−3</b></span></button>
+          <button class="btn btn-lg" type="submit" aria-label="피드백 요청하기, 날개 3개 사용">피드백 요청하기 <span class="wing-token" aria-hidden="true"><span class="wing-mark"><i></i></span><b>−3</b></span></button>
         </div>
       </form>
     </div>
 
     <aside class="fuel-card" aria-label="날개 잔액 현황">
       <p class="fuel-card__label">보유 날개</p>
-      <p class="fuel-card__balance" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><i class="wing-mark" aria-hidden="true"></i><span aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</span></p>
+      <p class="fuel-card__balance" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><span class="wing-mark" aria-hidden="true"><i></i></span><span aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</span></p>
       {% if user.vibes_balance >= 3 %}
         <p class="fuel-card__copy">요청 1건 · 날개 3개</p>
       {% else %}

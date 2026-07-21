@@ -24,3 +24,21 @@ document.addEventListener("htmx:afterSettle", (event) => {
   board?.removeAttribute("aria-busy");
   board?.focus({ preventScroll: true });
 });
+
+// 마이 메뉴는 기본 details 동작을 유지하면서 바깥 클릭과 Esc도 지원한다.
+document.addEventListener("click", (event) => {
+  const menu = document.querySelector(".account-menu[open]");
+  if (menu && !menu.contains(event.target)) {
+    menu.removeAttribute("open");
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+
+  const menu = document.querySelector(".account-menu[open]");
+  if (!menu) return;
+
+  menu.removeAttribute("open");
+  menu.querySelector("summary")?.focus();
+});

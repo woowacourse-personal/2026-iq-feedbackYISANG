@@ -59,7 +59,7 @@
         {% elif item.responded %}
           <span class="done">응답 완료</span>
         {% elif user %}
-          <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond" aria-label="직접 써보고 응답하기, 보상 날개 1개">직접 써보고 응답하기 <span class="wing-token" aria-hidden="true"><i class="wing-mark" aria-hidden="true"></i><b>+1</b></span></a>
+          <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond" aria-label="직접 써보고 응답하기, 보상 날개 1개">직접 써보고 응답하기 <span class="wing-token" aria-hidden="true"><span class="wing-mark"><i></i></span><b>+1</b></span></a>
         {% endif %}
       </div>
     </li>

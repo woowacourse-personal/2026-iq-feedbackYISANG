@@ -121,8 +121,14 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     new_page = client.get("/submissions/new")
     assert "보유 날개" in new_page.text
     assert 'aria-label="날개 잔액 3개"' in new_page.text
+    assert '<summary class="account-trigger">' in new_page.text
+    assert "GitHub 계정" in new_page.text
+    assert f"@{user.github_username}" in new_page.text
+    assert '<a class="account-action" href="/me"' in new_page.text
+    assert 'class="account-logout" method="post" action="/auth/logout"' in new_page.text
     assert 'aria-label="피드백 요청하기, 날개 3개 사용"' in new_page.text
     assert 'class="wing-mark"' in new_page.text
+    assert '<span class="wing-mark" aria-hidden="true"><i></i></span>' in new_page.text
     assert "WINGS" not in new_page.text
     assert "VIBES" not in new_page.text
     csrf_token = _csrf_token(new_page.text)
