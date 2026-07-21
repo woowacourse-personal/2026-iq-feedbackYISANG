@@ -5,7 +5,6 @@
 {% block content %}
 <div class="error-page">
   <span class="error-emoji" aria-hidden="true">({{ status_code }})</span>
-  <p class="error-code">PAGE NOTE / {{ status_code }}</p>
   <h1>{{ headline }}</h1>
   {% if detail %}<p class="muted">{{ detail }}</p>{% endif %}
   <a class="btn" href="/">요청 목록으로 돌아가기 <span aria-hidden="true">↗</span></a>

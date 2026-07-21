@@ -15,8 +15,10 @@ def test_index_returns_200():
     assert "만든 사람의<br>의도와," in res.text
     assert "문장으로 남깁니다.<br>" in res.text
     assert "피드백 3개로" in res.text
-    assert "WINGS 03" in res.text
+    assert 'aria-label="가입 보너스 날개 3개"' in res.text
+    assert 'class="wing-mark"' in res.text
     assert "날개 3개" in res.text
+    assert "WINGS" not in res.text
     assert "Vibes" not in res.text
     assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
     assert 'href="/static/favicon-yisang.png?' in res.text

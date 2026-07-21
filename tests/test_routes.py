@@ -119,8 +119,11 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     user = make_user(balance=3)
     login(user)
     new_page = client.get("/submissions/new")
-    assert "WINGS BALANCE" in new_page.text
-    assert "−3 WINGS" in new_page.text
+    assert "보유 날개" in new_page.text
+    assert 'aria-label="날개 잔액 3개"' in new_page.text
+    assert 'aria-label="피드백 요청하기, 날개 3개 사용"' in new_page.text
+    assert 'class="wing-mark"' in new_page.text
+    assert "WINGS" not in new_page.text
     assert "VIBES" not in new_page.text
     csrf_token = _csrf_token(new_page.text)
 
@@ -195,7 +198,7 @@ def test_결과_페이지_인사이트_렌더링(client, login, make_user, db):
     assert res.status_code == 200
     assert "평균 흥미 점수" in res.text
     assert "4.5" in res.text
-    assert "지불 의향 모아보기" in res.text
+    assert "지불 의향" in res.text
     assert "월 3,000원까지는 낼 수 있어요" in res.text
 
 
@@ -205,6 +208,9 @@ def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_use
     responder = make_user(balance=0)
     login(responder)
     form_page = client.get(f"/submissions/{submission.id}/respond")
+    assert 'aria-label="응답 보내기, 보상 날개 1개"' in form_page.text
+    assert 'class="wing-mark"' in form_page.text
+    assert "WING" not in form_page.text
     csrf_token = _csrf_token(form_page.text)
     attempt_id = _attempt_id(form_page.text)
     respond_parser = _VisitFlowParser()

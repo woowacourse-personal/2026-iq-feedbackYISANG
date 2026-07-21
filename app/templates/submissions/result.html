@@ -5,16 +5,12 @@
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <p class="section-kicker">FIRST IMPRESSION REPORT / 03</p>
     <h1>도착한 첫인상에서<br><span>다음 문장을 찾습니다.</span></h1>
     <p class="page-lead">좋았다는 말보다 어디서 이해했고, 무엇에 끌렸으며, 어디에서 망설였는지를 읽어보세요.</p>
   </header>
 
   <div class="result-grid">
     <section class="card result-summary">
-      <div class="card-signal">
-        <span>SUBMISSION NOTES</span><span class="card-id">#{{ submission.id }}</span>
-      </div>
       <div class="card-top">
         <h2 class="card-title">{{ submission.title }}</h2>
         <span class="badge badge--{{ submission.status.value }}">
@@ -62,7 +58,7 @@
     </section>
 
     <aside class="card price-box">
-      <h2>PRICE NOTES · 지불 의향 모아보기</h2>
+      <h2>지불 의향</h2>
       {% if price_opinions %}
       <ul>
         {% for opinion in price_opinions %}<li>{{ opinion }}</li>{% endfor %}
@@ -74,14 +70,13 @@
   </div>
 
   <div class="section-head">
-    <div><p class="section-kicker">READER NOTES</p><h2>도착한 첫인상</h2></div>
-    <span class="section-count">{{ responses | length }} / {{ submission.responses_needed }} RECEIVED</span>
+    <h2>도착한 첫인상</h2>
+    <span class="section-count">{{ responses | length }} / {{ submission.responses_needed }} 도착</span>
   </div>
 
   {% if not responses %}
     <div class="empty">
-      <span class="empty-code">WAITING FOR RESPONSES</span>
-      <p>아직 도착한 응답이 없습니다.<br>응답이 모이면 여기에 표시됩니다.</p>
+      <p>아직 도착한 응답이 없습니다.</p>
     </div>
   {% endif %}
 
@@ -89,7 +84,7 @@
     {% for r in responses %}
     <article class="card response-card">
       <div class="card-top">
-        <h3>RESPONSE {{ "%02d" | format(loop.index) }}</h3>
+        <h3>응답 {{ "%02d" | format(loop.index) }}</h3>
         <span class="stars" aria-label="흥미 {{ r.answer_2_interest_score }}점, 5점 만점">
           <span aria-hidden="true">{%- for i in range(1, 6) %}{% if i <= r.answer_2_interest_score %}★{% else %}☆{% endif %}{% endfor -%}</span>
         </span>
@@ -105,17 +100,15 @@
       <section class="quality-rating" aria-label="응답 품질 평가">
         {% if r.quality_rating %}
         <div class="quality-rating__done">
-          <span class="quality-rating__eyebrow">RESPONSE RATED</span>
           <strong>{{ r.quality_rating.score }} / 5</strong>
-          <span>이 피드백의 구체성과 활용도를 평가했습니다.</span>
+          <span>구체성과 활용도를 평가했습니다.</span>
         </div>
         {% else %}
         <div class="quality-rating__head">
           <div>
-            <span class="quality-rating__eyebrow">RATE THIS RESPONSE</span>
             <h4>이 피드백은 얼마나 쓸모 있었나요?</h4>
           </div>
-          <p>서비스를 칭찬했는지가 아니라, 구체적이고 개선에 활용할 수 있는지를 평가해주세요.</p>
+          <p>칭찬 여부가 아닌 구체성과 활용도를 평가해주세요.</p>
         </div>
         <form method="post" action="/submissions/{{ submission.id }}/responses/{{ r.id }}/rating" class="quality-rating__form" hx-disabled-elt="find button">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

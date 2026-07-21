@@ -5,7 +5,6 @@
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <p class="section-kicker">NEW SUBMISSION / 01</p>
     <h1>다음 수정을 위한<br><span>첫인상을 받아보세요.</span></h1>
     <p class="page-lead">링크와 짧은 맥락을 남기면, 서비스를 직접 써본 다른 사용자들의 피드백 3개가 같은 세 문항으로 도착합니다.</p>
   </header>
@@ -19,32 +18,31 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="request_key" value="{{ form.request_key }}">
         <label for="submission-url">
-          <span class="field-label"><span>배포 URL</span><span class="field-number">01 · LINK</span></span>
+          <span class="field-label"><span>배포 URL</span><span class="field-number">01</span></span>
           <input id="submission-url" type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
         </label>
         <label for="submission-title">
-          <span class="field-label"><span>서비스 제목</span><span class="field-number">02 · NAME</span></span>
+          <span class="field-label"><span>서비스 제목</span><span class="field-number">02</span></span>
           <input id="submission-title" type="text" name="title" maxlength="255" placeholder="한 번에 기억되는 이름을 적어주세요" value="{{ form.title or '' }}" required>
         </label>
         <label for="submission-description">
-          <span class="field-label"><span>어떤 서비스인가요?</span><span class="field-number">03 · CONTEXT</span></span>
+          <span class="field-label"><span>어떤 서비스인가요?</span><span class="field-number">03</span></span>
           <textarea id="submission-description" name="description" rows="6" placeholder="서비스가 해결하는 문제와 특히 확인하고 싶은 첫인상을 알려주세요." required>{{ form.description or '' }}</textarea>
         </label>
         <div class="form-actions">
-          <span class="hint">등록과 동시에 날개 3개가 차감되며 응답 수집이 시작됩니다.</span>
-          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>−3 WINGS</span></button>
+          <span class="hint">등록 즉시 응답 수집이 시작됩니다.</span>
+          <button class="btn btn-lg" type="submit" aria-label="피드백 요청하기, 날개 3개 사용">피드백 요청하기 <span class="wing-token" aria-hidden="true"><i class="wing-mark" aria-hidden="true"></i><b>−3</b></span></button>
         </div>
       </form>
     </div>
 
     <aside class="fuel-card" aria-label="날개 잔액 현황">
-      <p class="fuel-card__label">WINGS BALANCE</p>
-      <p class="fuel-card__balance">{{ "%02d" | format(user.vibes_balance) }}</p>
-      <div class="fuel-track" aria-hidden="true"><span{% if user.vibes_balance < 3 %} style="width: {{ (user.vibes_balance / 3 * 100) | round }}%"{% endif %}></span></div>
+      <p class="fuel-card__label">보유 날개</p>
+      <p class="fuel-card__balance" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><i class="wing-mark" aria-hidden="true"></i><span aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</span></p>
       {% if user.vibes_balance >= 3 %}
-        <p class="fuel-card__copy"><strong>요청할 수 있습니다.</strong><br>요청 1건에는 날개 3개가 필요합니다.</p>
+        <p class="fuel-card__copy">요청 1건 · 날개 3개</p>
       {% else %}
-        <p class="fuel-card__copy"><strong>날개가 부족해요.</strong><br>다른 서비스를 직접 써보고 응답하면 날개 1개를 얻습니다.</p>
+        <p class="fuel-card__copy"><strong>날개가 부족해요.</strong><br>응답하면 날개 1개를 받습니다.</p>
       {% endif %}
     </aside>
   </div>

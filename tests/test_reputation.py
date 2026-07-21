@@ -402,7 +402,7 @@ def test_낮은_품질_평가_근거는_해당_리뷰어의_마이페이지에�
             login_as(responder.id)
             mine = client.get("/me")
             assert mine.status_code == 200
-            assert "내 응답에 도착한 개선 신호" in mine.text
+            assert "내 응답에 도착한 개선 메모" in mine.text
             assert LOW_QUALITY_COMMENT in mine.text
             assert submission.title in mine.text
 

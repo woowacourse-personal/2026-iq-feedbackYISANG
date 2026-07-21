@@ -3,9 +3,8 @@
 {% block content %}
 {% if not user %}
 <section class="hero">
-  <div class="hero-index" aria-hidden="true"><span>ISSUE</span><strong>01</strong></div>
   <div class="hero-copy">
-    <p class="hero-eyebrow"><span>FIRST IMPRESSION EXCHANGE</span><span>EST. 2026</span></p>
+    <p class="hero-eyebrow">FIRST IMPRESSION EXCHANGE</p>
     <h1>만든 사람의<br>의도와,<br><span class="accent">처음 본 사람의</span><br><span class="accent">인상</span> 사이.</h1>
     <p class="hero-sub">
       링크 하나를 올리면 다른 사용자들이 서비스를 직접 써보고, 첫인상을 구체적인 문장으로 남깁니다.<br>
@@ -13,13 +12,15 @@
     </p>
     <div class="hero-actions">
       <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span>↗</span></a>
-      <span class="hero-note"><strong>WINGS 03</strong>가입 즉시 첫 요청에 필요한 날개 3개</span>
+      <span class="hero-note">
+        <span>가입 보너스</span>
+        <strong class="wing-token" role="img" aria-label="가입 보너스 날개 3개"><i class="wing-mark" aria-hidden="true"></i><b aria-hidden="true">03</b></strong>
+      </span>
     </div>
   </div>
   <div class="vibe-loop" aria-label="FEEDBACK YISANG 이용 방법">
     <div class="loop-head">
       <span>HOW IT WORKS</span>
-      <strong>03 VOICES</strong>
     </div>
     <ol>
       <li>
@@ -28,26 +29,21 @@
       </li>
       <li>
         <span class="loop-number">02</span>
-        <div><strong>READ</strong><p>서비스를 직접 써본 피드백 3개가 도착합니다.</p></div>
+        <div><strong>RECEIVE</strong><p>서비스를 직접 써본 피드백 3개가 도착합니다.</p></div>
       </li>
       <li>
         <span class="loop-number">03</span>
         <div><strong>REVISE</strong><p>도착한 문장으로 다음 버전을 다듬습니다.</p></div>
       </li>
     </ol>
-    <p class="loop-stamp">INTENT / IMPRESSION / REVISION</p>
   </div>
 </section>
-<div class="ticker" aria-hidden="true">
-  <span>INTENT</span><i>/</i><span>IMPRESSION</span><i>/</i><span>THREE RESPONSES</span><i>/</i><span>THE NEXT VERSION</span>
-</div>
 {% endif %}
 
 <section class="board-head">
   <div>
-    <p class="section-kicker">{% if user %}OPEN FOR REVIEW / 02{% else %}OPEN SUBMISSIONS / 02{% endif %}</p>
     {% if user %}<h1 class="board-title" id="board-title">피드백을 기다리는 <span>서비스</span></h1>{% else %}<h2 id="board-title">피드백을 기다리는 <span>서비스</span></h2>{% endif %}
-    {% if user %}<p class="muted">한 번의 사용을 구체적인 문장으로 기록하면 <strong>+1 WING</strong></p>{% else %}<p class="muted">지금 누군가의 다음 버전이 당신이 기록한 첫인상을 기다립니다.</p>{% endif %}
+    {% if user %}<p class="muted">한 번의 사용을 구체적으로 기록하면 <span class="wing-token" role="img" aria-label="보상 날개 1개"><i class="wing-mark" aria-hidden="true"></i><b aria-hidden="true">+1</b></span></p>{% else %}<p class="muted">지금 누군가의 다음 버전이 당신이 기록한 첫인상을 기다립니다.</p>{% endif %}
   </div>
   {% if user %}<a class="btn" href="/submissions/new">피드백 요청하기 <span aria-hidden="true">↗</span></a>{% endif %}
 </section>

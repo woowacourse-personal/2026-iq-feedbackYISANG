@@ -14,12 +14,12 @@
   <meta property="og:image" content="{{ request.url_for('static', path='og-feedback-yisang.png') }}?v={{ static_version }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="종이색 바탕과 짙은 코발트 선으로 구성된 FEEDBACK YISANG 공유 카드">
+  <meta property="og:image:alt" content="검은 배경에 상아색 명암으로 표현한 인물과 날개의 FEEDBACK YISANG 공유 이미지">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="FEEDBACK YISANG — 피드백, 그 이상.">
   <meta name="twitter:description" content="서비스를 직접 써본 사용자들의 피드백 3개로 다음 빌드를 더 정확하게 만드세요.">
   <meta name="twitter:image" content="{{ request.url_for('static', path='og-feedback-yisang.png') }}?v={{ static_version }}">
-  <meta name="twitter:image:alt" content="종이색 바탕과 짙은 코발트 선으로 구성된 FEEDBACK YISANG 공유 카드">
+  <meta name="twitter:image:alt" content="검은 배경에 상아색 명암으로 표현한 인물과 날개의 FEEDBACK YISANG 공유 이미지">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <link rel="icon" type="image/png" sizes="64x64" href="/static/favicon-yisang.png?v={{ static_version }}">
   <link rel="apple-touch-icon" href="/static/logo-yisang.png?v={{ static_version }}">
@@ -37,9 +37,9 @@
       </a>
       <nav aria-label="주요 메뉴">
         {% if user %}
-          <span class="vibes" title="날개 잔액" aria-label="날개 잔액 {{ user.vibes_balance }}개">
-            <span class="vibes-label">WINGS</span>
-            <strong>{{ "%02d" | format(user.vibes_balance) }}</strong>
+          <span class="vibes" role="img" title="날개 잔액" aria-label="날개 잔액 {{ user.vibes_balance }}개">
+            <i class="wing-mark" aria-hidden="true"></i>
+            <strong aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</strong>
           </span>
           <a class="nav-link nav-link--hot" href="/submissions/new"{% if request.url.path == "/submissions/new" %} aria-current="page"{% endif %}>피드백 요청</a>
           <a class="nav-link" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}>내 기록</a>
