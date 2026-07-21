@@ -4,7 +4,7 @@ dockerfilePath = "Dockerfile"
 
 [deploy]
 preDeployCommand = "alembic upgrade head"
-startCommand = "uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*' --no-access-log"
+startCommand = "/bin/sh -c 'exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --proxy-headers --forwarded-allow-ips=\"*\" --no-access-log'"
 healthcheckPath = "/readyz"
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
