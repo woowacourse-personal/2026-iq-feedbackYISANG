@@ -9,7 +9,8 @@ from app.security import get_csrf_token
 _STATIC_PATHS = (
     Path(__file__).parent / "static" / "style.css",
     Path(__file__).parent / "static" / "app.js",
-    Path(__file__).parent / "static" / "favicon.svg",
+    Path(__file__).parent / "static" / "favicon-yisang.png",
+    Path(__file__).parent / "static" / "logo-yisang.png",
     Path(__file__).parent / "static" / "og-feedback-yisang.png",
 )
 

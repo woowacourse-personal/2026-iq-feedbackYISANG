@@ -19,15 +19,25 @@ def test_index_returns_200():
     assert "날개 3개" in res.text
     assert "Vibes" not in res.text
     assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
-    assert 'href="/static/favicon.svg?' in res.text
+    assert 'href="/static/favicon-yisang.png?' in res.text
+    assert 'src="/static/logo-yisang.png?' in res.text
     assert "og-feedback-yisang.png" in res.text
-    versions = re.findall(r"/static/(?:favicon\.svg|og-feedback-yisang\.png)\?v=(\d+)", res.text)
+    versions = re.findall(
+        r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang\.png)\?v=(\d+)",
+        res.text,
+    )
     assert versions and all(version != "0" for version in versions)
     assert len(set(versions)) == 1
 
-    favicon = client.get("/static/favicon.svg")
+    favicon = client.get("/static/favicon-yisang.png")
     assert favicon.status_code == 200
-    assert favicon.headers["content-type"].startswith("image/svg+xml")
+    assert favicon.headers["content-type"] == "image/png"
+    assert struct.unpack(">II", favicon.content[16:24]) == (64, 64)
+
+    logo = client.get("/static/logo-yisang.png")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"] == "image/png"
+    assert struct.unpack(">II", logo.content[16:24]) == (512, 512)
 
     social_card = client.get("/static/og-feedback-yisang.png")
     assert social_card.status_code == 200
