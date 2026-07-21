@@ -3,52 +3,53 @@
 {% block content %}
 {% if not user %}
 <section class="hero">
+  <div class="hero-index" aria-hidden="true"><span>ISSUE</span><strong>01</strong></div>
   <div class="hero-copy">
-    <p class="hero-eyebrow"><span>LIVE</span> 배포했는데 아무도 안 써본다면</p>
-    <h1>작은 배포가,<br><span class="accent">큰 숲</span>을 깨운다.</h1>
+    <p class="hero-eyebrow"><span>FIRST IMPRESSION EXCHANGE</span><span>EST. 2026</span></p>
+    <h1>만든 사람의 의도와,<br><span class="accent">처음 본 사람의 인상</span> 사이.</h1>
     <p class="hero-sub">
-      링크 하나면 바이브 코더 3명이 직접 써보고 솔직한 첫인상을 남깁니다.
-      다른 서비스를 테스트해 Vibes를 모으고, 피드백의 씨앗으로 다음 빌드를 더 크게 키우세요.
+      링크 하나면 세 사람이 직접 써보고 각자의 첫인상을 구체적인 문장으로 남깁니다.
+      혼자서는 볼 수 없던 간격을 읽고, 다음 빌드를 더 정확하게 만드세요.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span>⚡3</span></a>
-      <span class="hero-note">가입 즉시 첫 요청용 Vibes 3 지급</span>
+      <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span>↗</span></a>
+      <span class="hero-note">가입 즉시 첫 요청에 필요한 Vibes 3을 드립니다.</span>
     </div>
   </div>
-  <div class="vibe-loop" aria-label="바이브 포레스트 이용 방법">
+  <div class="vibe-loop" aria-label="FEEDBACK YISANG 이용 방법">
     <div class="loop-head">
-      <span>THE VIBE LOOP</span>
-      <strong>ALWAYS ON</strong>
+      <span>HOW IT WORKS</span>
+      <strong>03 VOICES</strong>
     </div>
     <ol>
       <li>
         <span class="loop-number">01</span>
-        <div><strong>SHIP IT</strong><p>배포 링크를 던진다</p></div>
+        <div><strong>PUBLISH</strong><p>배포 링크와 짧은 맥락을 남깁니다.</p></div>
       </li>
       <li>
         <span class="loop-number">02</span>
-        <div><strong>CHECK IT</strong><p>3개의 첫인상을 받는다</p></div>
+        <div><strong>READ</strong><p>세 사람이 직접 써보고 첫인상을 적습니다.</p></div>
       </li>
       <li>
         <span class="loop-number">03</span>
-        <div><strong>GROW IT</strong><p>피드백하며 Vibes를 번다</p></div>
+        <div><strong>REVISE</strong><p>도착한 문장으로 다음 버전을 다듬습니다.</p></div>
       </li>
     </ol>
-    <p class="loop-stamp">NO FLUFF · JUST FIRST IMPACT</p>
+    <p class="loop-stamp">INTENT / IMPRESSION / REVISION</p>
   </div>
 </section>
 <div class="ticker" aria-hidden="true">
-  <span>BUILD LOUD</span><i>✦</i><span>FEEDBACK FAST</span><i>✦</i><span>SHIP BETTER</span><i>✦</i><span>GROW TOGETHER</span>
+  <span>INTENT</span><i>/</i><span>IMPRESSION</span><i>/</i><span>THREE READERS</span><i>/</i><span>THE NEXT VERSION</span>
 </div>
 {% endif %}
 
 <section class="board-head">
   <div>
-    <p class="section-kicker">{% if user %}YOUR NEXT MISSION{% else %}LIVE FEEDBACK BOARD{% endif %}</p>
-    <h2>지금 <span>자라는</span> 서비스</h2>
-    {% if user %}<p class="muted">직접 써보고 진짜 첫인상을 남기면 Vibes <strong>⚡+1</strong></p>{% else %}<p class="muted">먼저 만든 사람들이 지금 피드백을 기다리고 있어요.</p>{% endif %}
+    <p class="section-kicker">{% if user %}OPEN FOR REVIEW / 02{% else %}OPEN SUBMISSIONS / 02{% endif %}</p>
+    {% if user %}<h1 class="board-title" id="board-title">피드백을 기다리는 <span>서비스</span></h1>{% else %}<h2 id="board-title">피드백을 기다리는 <span>서비스</span></h2>{% endif %}
+    {% if user %}<p class="muted">한 번의 사용을 구체적인 문장으로 기록하면 Vibes <strong>+1</strong></p>{% else %}<p class="muted">지금 누군가의 다음 버전이 당신이 기록한 첫인상을 기다립니다.</p>{% endif %}
   </div>
-  {% if user %}<a class="btn" href="/submissions/new">내 서비스 키우기 <span aria-hidden="true">↗</span></a>{% endif %}
+  {% if user %}<a class="btn" href="/submissions/new">피드백 요청하기 <span aria-hidden="true">↗</span></a>{% endif %}
 </section>
 
 {% include "partials/board.html" %}

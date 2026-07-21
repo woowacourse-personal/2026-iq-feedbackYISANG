@@ -10,7 +10,7 @@ _STATIC_PATHS = (
     Path(__file__).parent / "static" / "style.css",
     Path(__file__).parent / "static" / "app.js",
     Path(__file__).parent / "static" / "favicon.svg",
-    Path(__file__).parent / "static" / "og-vibe-forest.png",
+    Path(__file__).parent / "static" / "og-feedback-yisang.png",
 )
 
 

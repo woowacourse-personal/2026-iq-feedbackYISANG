@@ -11,3 +11,16 @@ document.addEventListener("submit", (event) => {
       });
   }, 0);
 });
+
+// HTMX로 필터가 바뀔 때 갱신 범위와 결과를 보조기기에도 전달한다.
+document.addEventListener("htmx:beforeRequest", (event) => {
+  if (!event.target.closest?.("#board")) return;
+  document.getElementById("board")?.setAttribute("aria-busy", "true");
+});
+
+document.addEventListener("htmx:afterSettle", (event) => {
+  if (event.detail?.target?.id !== "board") return;
+  const board = document.getElementById("board");
+  board?.removeAttribute("aria-busy");
+  board?.focus({ preventScroll: true });
+});

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}{{ status_code }} — 바이브 포레스트{% endblock %}
+{% block title %}{{ status_code }} — FEEDBACK YISANG{% endblock %}
 
 {% block content %}
 <div class="error-page">
-  <span class="error-emoji">{{ emoji }}</span>
-  <p class="error-code">SYSTEM SIGNAL · {{ status_code }}</p>
+  <span class="error-emoji" aria-hidden="true">({{ status_code }})</span>
+  <p class="error-code">PAGE NOTE / {{ status_code }}</p>
   <h1>{{ headline }}</h1>
   {% if detail %}<p class="muted">{{ detail }}</p>{% endif %}
-  <a class="btn" href="/">라이브 보드로 돌아가기 <span aria-hidden="true">↗</span></a>
+  <a class="btn" href="/">요청 목록으로 돌아가기 <span aria-hidden="true">↗</span></a>
 </div>
 {% endblock %}

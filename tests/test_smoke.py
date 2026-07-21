@@ -1,3 +1,6 @@
+import re
+import struct
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -7,15 +10,23 @@ def test_index_returns_200():
     client = TestClient(app)
     res = client.get("/")
     assert res.status_code == 200
-    assert "바이브 포레스트" in res.text
+    assert "FEEDBACK YISANG" in res.text
+    assert "피드백, 그 이상." in res.text
+    assert "만든 사람의 의도와," in res.text
+    assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
     assert 'href="/static/favicon.svg?' in res.text
-    assert "og-vibe-forest.png" in res.text
+    assert "og-feedback-yisang.png" in res.text
+    versions = re.findall(r"/static/(?:favicon\.svg|og-feedback-yisang\.png)\?v=(\d+)", res.text)
+    assert versions and all(version != "0" for version in versions)
+    assert len(set(versions)) == 1
 
     favicon = client.get("/static/favicon.svg")
     assert favicon.status_code == 200
     assert favicon.headers["content-type"].startswith("image/svg+xml")
 
-    social_card = client.get("/static/og-vibe-forest.png")
+    social_card = client.get("/static/og-feedback-yisang.png")
     assert social_card.status_code == 200
     assert social_card.headers["content-type"] == "image/png"
     assert len(social_card.content) > 100_000
+    assert social_card.content.startswith(b"\x89PNG\r\n\x1a\n")
+    assert struct.unpack(">II", social_card.content[16:24]) == (1200, 630)

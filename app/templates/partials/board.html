@@ -1,30 +1,35 @@
-<div id="board">
+<div id="board" role="region" aria-labelledby="board-title" aria-describedby="board-status" tabindex="-1">
   <div class="board-controls">
     {% if user %}
-    <div class="seg" aria-label="응답 가능 여부 필터">
+    <nav class="seg" aria-label="응답 가능 여부 필터">
       <a class="seg-btn {% if filter == 'all' %}active{% endif %}"
+         {% if filter == 'all' %}aria-current="true"{% endif %}
          href="/?filter=all&sort={{ sort }}"
          hx-get="/?filter=all&sort={{ sort }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">전체</a>
       <a class="seg-btn {% if filter == 'available' %}active{% endif %}"
+         {% if filter == 'available' %}aria-current="true"{% endif %}
          href="/?filter=available&sort={{ sort }}"
          hx-get="/?filter=available&sort={{ sort }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">응답 가능만</a>
-    </div>
+    </nav>
     {% endif %}
-    <div class="seg" aria-label="정렬 방식">
+    <nav class="seg" aria-label="정렬 방식">
       <a class="seg-btn {% if sort == 'latest' %}active{% endif %}"
+         {% if sort == 'latest' %}aria-current="true"{% endif %}
          href="/?filter={{ filter }}&sort=latest"
          hx-get="/?filter={{ filter }}&sort=latest" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">최신순</a>
       <a class="seg-btn {% if sort == 'closing' %}active{% endif %}"
+         {% if sort == 'closing' %}aria-current="true"{% endif %}
          href="/?filter={{ filter }}&sort=closing"
          hx-get="/?filter={{ filter }}&sort=closing" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">마감 임박순</a>
-    </div>
+    </nav>
   </div>
+  <p class="board-status sr-only" id="board-status" role="status" aria-live="polite">{{ boards | length }}건 · {% if filter == 'available' %}응답 가능 요청{% else %}전체 요청{% endif %} · {% if sort == 'closing' %}마감 임박순{% else %}최신순{% endif %}</p>
 
   {% if not boards %}
     <div class="empty">
-      <span class="empty-code">NO SIGNAL YET</span>
+      <span class="empty-code">NO OPEN REQUEST YET</span>
       <p>
-        {% if filter == 'available' %}지금 응답할 수 있는 요청이 없습니다.{% else %}아직 피드백을 기다리는 요청이 없습니다.<br>첫 요청을 올려보세요!{% endif %}
+        {% if filter == 'available' %}지금 응답할 수 있는 요청이 없습니다.{% else %}아직 피드백을 기다리는 요청이 없습니다.<br>첫 번째 요청을 남겨보세요.{% endif %}
       </p>
     </div>
   {% endif %}
@@ -33,18 +38,18 @@
     {% for item in boards %}
     <li class="card">
       <div class="card-signal">
-        <span class="signal-live"><i></i> NOW TESTING</span>
+        <span class="signal-live"><i></i> OPEN FOR REVIEW</span>
         <span class="card-id">#{{ item.submission.id }}</span>
       </div>
       <div class="card-top">
         <h3>{{ item.submission.title }}</h3>
       </div>
       <a class="card-url" href="{{ item.submission.url }}" target="_blank" rel="noopener noreferrer">
-        {{ item.submission.url }} <span aria-hidden="true">↗</span>
+        {{ item.submission.url }} <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span>
       </a>
       <p class="card-desc">{{ item.submission.description }}</p>
       <div class="heat-meter" title="응답 {{ item.count }}/{{ item.submission.responses_needed }}">
-        <span class="heat-label">FEEDBACK GROWTH</span>
+        <span class="heat-label">RESPONSE INDEX</span>
         <span class="dots" aria-hidden="true">
           {% for i in range(item.submission.responses_needed) %}<span class="dot {% if i < item.count %}filled{% endif %}"></span>{% endfor %}
         </span>
@@ -58,9 +63,9 @@
         {% if item.is_mine %}
           <a class="btn btn-ghost" href="/submissions/{{ item.submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
         {% elif item.responded %}
-          <span class="done">✓ MISSION DONE</span>
+          <span class="done">✓ RESPONSE SENT</span>
         {% elif user %}
-          <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond">테스트하기 <span>⚡+1</span></a>
+          <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond">직접 써보고 응답하기 <span>+1 VIBE</span></a>
         {% endif %}
       </div>
     </li>

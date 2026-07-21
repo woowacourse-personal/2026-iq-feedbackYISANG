@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 
-{% block title %}응답하기 — 바이브 포레스트{% endblock %}
+{% block title %}응답하기 — FEEDBACK YISANG{% endblock %}
 
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <p class="section-kicker">FIRST IMPACT MISSION</p>
-    <h1>직접 써보고,<br><span>진짜로 말해줘.</span></h1>
-    <p class="page-lead">정답을 찾는 설문이 아닙니다. 처음 마주친 순간 무엇이 보였는지 솔직하게 남겨주세요.</p>
+    <p class="section-kicker">FIRST IMPRESSION / 02</p>
+    <h1>처음 마주한 순간을,<br><span>문장으로 남겨주세요.</span></h1>
+    <p class="page-lead">정답을 찾는 설문이 아닙니다. 무엇을 이해했고 어디에서 멈칫했는지, 직접 본 장면을 근거로 적어주세요.</p>
   </header>
 
   <article class="card mission-source">
     <div class="card-signal">
-      <span class="signal-live"><i></i> TEST THIS BUILD</span>
+      <span class="signal-live"><i></i> SERVICE TO REVIEW</span>
       <span class="card-id">#{{ submission.id }}</span>
     </div>
-    <div class="card-top"><h3>{{ submission.title }}</h3></div>
+    <div class="card-top"><h2 class="card-title">{{ submission.title }}</h2></div>
     <span class="card-url">{{ submission.url }}</span>
     <p class="card-desc">{{ submission.description }}</p>
     <form method="post" action="/submissions/{{ submission.id }}/visit" target="_blank" rel="noopener" hx-boost="false" class="visit-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
-      <button class="btn btn-ghost" type="submit">서비스 열고 테스트하기 <span aria-hidden="true">↗</span></button>
+      <button class="btn btn-ghost" type="submit">서비스 열고 테스트하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></button>
     </form>
   </article>
 
   <div class="mission-intro">
-    <div><strong>3 QUESTIONS · ONE HONEST IMPACT</strong><span>서비스를 열고 최소 45초 이상 직접 확인한 뒤 미션을 완료하세요.</span></div>
-    <strong>REWARD ⚡+1</strong>
+    <div><strong>3 QUESTIONS · ONE CAREFUL REVIEW</strong><span>서비스를 열고 최소 45초 이상 직접 확인한 뒤 응답을 완성하세요.</span></div>
+    <strong>REWARD +1 VIBE</strong>
   </div>
 
   {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
@@ -39,9 +39,9 @@
       <section class="question-card">
         <div class="question-head">
           <span class="question-number">01</span>
-          <label for="answer-1">이 서비스가 무엇을 하는 서비스로 이해되었나요?<span class="hint">공백 제외 30자 이상 · 직접 본 화면과 기능을 적어주세요</span></label>
+          <label for="answer-1">이 서비스가 무엇을 하는 서비스로 이해되었나요?<span class="hint" id="answer-1-hint">공백 제외 30자 이상 · 직접 본 화면과 기능을 적어주세요</span></label>
         </div>
-        <textarea id="answer-1" name="answer_1" rows="4" required minlength="30" placeholder="첫 화면과 첫 사용 경험에서 이해한 내용을 구체적으로 적어주세요.">{{ form.answer_1 or '' }}</textarea>
+        <textarea id="answer-1" name="answer_1" rows="4" required minlength="30" aria-describedby="answer-1-hint" placeholder="첫 화면과 첫 사용 경험에서 이해한 내용을 구체적으로 적어주세요.">{{ form.answer_1 or '' }}</textarea>
       </section>
 
       <fieldset class="question-card score-field">
@@ -53,15 +53,15 @@
         <div class="score-options">
           {% for n in [1, 2, 3, 4, 5] %}
           <label class="score-option">
-            <input type="radio" name="score" value="{{ n }}" {% if form.score == n %}checked{% endif %} required>
+            <input type="radio" name="score" value="{{ n }}" aria-label="{{ n }}점{% if n == 1 %}, 전혀 관심 없음{% elif n == 5 %}, 당장 쓰고 싶음{% endif %}" {% if form.score == n %}checked{% endif %} required>
             {{ n }}
           </label>
           {% endfor %}
         </div>
         <div class="score-caption"><span>전혀 관심 없음</span><span>당장 쓰고 싶음</span></div>
         <label for="score-reason">
-          <span class="field-label"><span>왜 그 점수를 골랐나요?</span><span class="field-number">공백 제외 20자 이상</span></span>
-          <textarea id="score-reason" name="reason" rows="4" required minlength="20" placeholder="끌렸던 지점과 망설여진 지점을 실제 화면이나 기능을 근거로 알려주세요.">{{ form.reason or '' }}</textarea>
+          <span class="field-label"><span>왜 그 점수를 골랐나요?</span><span class="field-number" id="score-reason-hint">공백 제외 20자 이상</span></span>
+          <textarea id="score-reason" name="reason" rows="4" required minlength="20" aria-describedby="score-reason-hint" placeholder="끌렸던 지점과 망설여진 지점을 실제 화면이나 기능을 근거로 알려주세요.">{{ form.reason or '' }}</textarea>
         </label>
       </fieldset>
 
@@ -75,7 +75,7 @@
 
       <div class="form-actions">
         <span class="hint">제출 후에는 같은 요청에 다시 응답할 수 없습니다.</span>
-        <button class="btn btn-lg" type="submit">미션 완료하기 <span>⚡+1</span></button>
+        <button class="btn btn-lg" type="submit">응답 보내기 <span>+1 VIBE</span></button>
       </div>
     </form>
   </div>

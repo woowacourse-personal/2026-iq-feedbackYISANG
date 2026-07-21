@@ -166,7 +166,7 @@ def github_callback(
 
     request.session["user_id"] = user.id
     if is_new_user:
-        flash(request, f"가입 완료! ⚡3이 지급됐어요. 환영합니다, {user.github_username}님!")
+        flash(request, f"가입 완료! Vibes 3이 지급됐어요. 환영합니다, {user.github_username}님!")
     else:
         flash(request, f"다시 오셨네요, {user.github_username}님!")
     return RedirectResponse("/")

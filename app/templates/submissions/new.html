@@ -1,20 +1,20 @@
 {% extends "base.html" %}
 
-{% block title %}피드백 요청하기 — 바이브 포레스트{% endblock %}
+{% block title %}피드백 요청하기 — FEEDBACK YISANG{% endblock %}
 
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <p class="section-kicker">GROWTH REQUEST</p>
-    <h1>내 서비스의<br><span>다음 성장을 열어.</span></h1>
-    <p class="page-lead">링크와 짧은 맥락만 남겨주세요. 다른 바이브 코더 3명이 직접 써보고, 수정할 수 없는 고정 3문항으로 첫인상을 보냅니다.</p>
+    <p class="section-kicker">NEW SUBMISSION / 01</p>
+    <h1>다음 수정을 위한<br><span>첫인상을 받아보세요.</span></h1>
+    <p class="page-lead">링크와 짧은 맥락을 남기면 세 사람이 직접 써본 뒤, 모두에게 같은 세 문항에 첫인상을 남깁니다.</p>
   </header>
 
   {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
 
   <div class="form-layout">
     <div class="form-panel">
-      {# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(⚡-6)을 막는다 #}
+      {# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(Vibes -6)을 막는다 #}
       <form method="post" action="/submissions" class="form" hx-disabled-elt="find button">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="request_key" value="{{ form.request_key }}">
@@ -31,20 +31,20 @@
           <textarea id="submission-description" name="description" rows="6" placeholder="서비스가 해결하는 문제와 특히 확인하고 싶은 첫인상을 알려주세요." required>{{ form.description or '' }}</textarea>
         </label>
         <div class="form-actions">
-          <span class="hint">등록과 동시에 ⚡3이 차감되며 응답 수집이 시작됩니다.</span>
-          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>⚡-3</span></button>
+          <span class="hint">등록과 동시에 Vibes 3이 차감되며 응답 수집이 시작됩니다.</span>
+          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>−3 VIBES</span></button>
         </div>
       </form>
     </div>
 
     <aside class="fuel-card" aria-label="Vibes 잔액 현황">
       <p class="fuel-card__label">VIBES BALANCE</p>
-      <p class="fuel-card__balance">⚡ {{ user.vibes_balance }}</p>
+      <p class="fuel-card__balance">{{ user.vibes_balance }}</p>
       <div class="fuel-track" aria-hidden="true"><span{% if user.vibes_balance < 3 %} style="width: {{ (user.vibes_balance / 3 * 100) | round }}%"{% endif %}></span></div>
       {% if user.vibes_balance >= 3 %}
-        <p class="fuel-card__copy"><strong>성장 준비 완료.</strong><br>요청 1건에는 Vibes 3이 필요합니다.</p>
+        <p class="fuel-card__copy"><strong>요청할 수 있습니다.</strong><br>요청 1건에는 Vibes 3이 필요합니다.</p>
       {% else %}
-        <p class="fuel-card__copy"><strong>Vibes가 부족해요.</strong><br>다른 서비스를 테스트하면 ⚡1을 얻습니다.</p>
+        <p class="fuel-card__copy"><strong>Vibes가 부족해요.</strong><br>다른 서비스를 직접 써보고 응답하면 Vibes 1을 얻습니다.</p>
       {% endif %}
     </aside>
   </div>

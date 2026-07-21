@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}바이브 포레스트 — 첫인상 피드백 품앗이{% endblock %}</title>
-  <meta name="description" content="바이브 코더들이 서로의 서비스를 직접 써보고 피드백의 씨앗을 나누는 첫인상 플랫폼">
-  <meta name="theme-color" content="#0a1f17">
-  <meta name="application-name" content="바이브 포레스트">
+  <title>{% block title %}FEEDBACK YISANG — 피드백, 그 이상.{% endblock %}</title>
+  <meta name="description" content="만든 사람의 의도와 처음 본 사람의 인상 사이. 세 사람이 직접 써보고 남긴 첫인상으로 다음 빌드를 더 정확하게 만드세요.">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta name="application-name" content="FEEDBACK YISANG">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="바이브 포레스트">
-  <meta property="og:title" content="바이브 포레스트 — SHIP · CHECK · GROW">
-  <meta property="og:description" content="직접 써본 첫인상으로 서로의 다음 빌드를 키우는 바이브 코더들의 피드백 숲">
-  <meta property="og:image" content="{{ request.url_for('static', path='og-vibe-forest.png') }}?v={{ static_version }}">
+  <meta property="og:site_name" content="FEEDBACK YISANG">
+  <meta property="og:title" content="FEEDBACK YISANG — 피드백, 그 이상.">
+  <meta property="og:description" content="만든 사람의 의도와 처음 본 사람의 인상 사이. 세 사람이 직접 써보고 남긴 첫인상을 받아보세요.">
+  <meta property="og:image" content="{{ request.url_for('static', path='og-feedback-yisang.png') }}?v={{ static_version }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="초록 숲과 주황빛 V가 폭발적으로 성장하는 바이브 포레스트">
+  <meta property="og:image:alt" content="종이색 바탕과 짙은 코발트 선으로 구성된 FEEDBACK YISANG 공유 카드">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="바이브 포레스트 — SHIP · CHECK · GROW">
-  <meta name="twitter:description" content="피드백의 씨앗을 심고, 다음 빌드를 더 크게 키우세요.">
-  <meta name="twitter:image" content="{{ request.url_for('static', path='og-vibe-forest.png') }}?v={{ static_version }}">
-  <meta name="twitter:image:alt" content="초록 숲과 주황빛 V가 폭발적으로 성장하는 바이브 포레스트">
+  <meta name="twitter:title" content="FEEDBACK YISANG — 피드백, 그 이상.">
+  <meta name="twitter:description" content="세 사람이 직접 써보고 남긴 첫인상으로 다음 빌드를 더 정확하게 만드세요.">
+  <meta name="twitter:image" content="{{ request.url_for('static', path='og-feedback-yisang.png') }}?v={{ static_version }}">
+  <meta name="twitter:image:alt" content="종이색 바탕과 짙은 코발트 선으로 구성된 FEEDBACK YISANG 공유 카드">
   <meta name="csrf-token" content="{{ csrf_token }}">
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ static_version }}">
   <script src="https://unpkg.com/htmx.org@2.0.6/dist/htmx.min.js" integrity="sha384-Akqfrbj/HpNVo8k11SXBb6TlBWmXXlYQrCSqEWmyKJe+hDm3Z/B2WVG4smwBkRVm" crossorigin="anonymous"></script>
@@ -30,18 +30,18 @@
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="/" aria-label="VIBE FOREST · 바이브 포레스트 홈">
-        <span class="logo-mark" aria-hidden="true"><span>V</span></span>
-        <span class="logo-wordmark">VIBE<em>FOREST</em></span>
+      <a class="logo" href="/" aria-label="FEEDBACK YISANG · 피드백 이상 홈">
+        <span class="logo-mark" aria-hidden="true"><span>F</span><i>/</i><span>Y</span></span>
+        <span class="logo-wordmark"><strong>FEEDBACK</strong><em>YISANG</em></span>
       </a>
       <nav aria-label="주요 메뉴">
         {% if user %}
-          <span class="vibes" title="Vibes 잔액">
+          <span class="vibes" title="Vibes 잔액" aria-label="Vibes 잔액 {{ user.vibes_balance }}">
             <span class="vibes-label">VIBES</span>
-            <strong>⚡ {{ user.vibes_balance }}</strong>
+            <strong>{{ user.vibes_balance }}</strong>
           </span>
-          <a class="nav-link nav-link--hot" href="/submissions/new">피드백 요청</a>
-          <a class="nav-link" href="/me">MY VIBE</a>
+          <a class="nav-link nav-link--hot" href="/submissions/new"{% if request.url.path == "/submissions/new" %} aria-current="page"{% endif %}>피드백 요청</a>
+          <a class="nav-link" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}>내 기록</a>
           <form class="nav-logout" method="post" action="/auth/logout">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button class="nav-link nav-muted nav-button" type="submit">로그아웃</button>
@@ -53,7 +53,7 @@
       </nav>
     </div>
   </header>
-  <main class="container" id="main-content">
+  <main class="container" id="main-content" tabindex="-1">
     {% if flash %}
     <div class="flash flash--{{ flash.category }}" role="status">{{ flash.message }}</div>
     {% endif %}
@@ -61,9 +61,9 @@
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <p class="footer-brand">VIBE<span>FOREST</span></p>
-      <p>만들고, 부딪히고, 함께 키우는 바이브 코더들의 첫인상 피드백 숲.</p>
-      <span class="footer-badge">SHIP · CHECK · GROW</span>
+      <p class="footer-brand">FEEDBACK <span>YISANG</span></p>
+      <p>만든 사람의 의도와, 처음 본 사람의 인상 사이.</p>
+      <span class="footer-badge">INTENT · IMPRESSION · REVISION</span>
     </div>
   </footer>
 </body>
