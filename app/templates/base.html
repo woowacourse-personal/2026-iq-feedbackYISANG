@@ -3,17 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}VibeCheck — 첫인상 피드백 품앗이{% endblock %}</title>
-  <meta name="description" content="바이브 코더들이 서로의 서비스를 직접 써보고 첫인상을 교환하는 피드백 플랫폼">
-  <meta name="theme-color" content="#17130f">
+  <title>{% block title %}바이브 포레스트 — 첫인상 피드백 품앗이{% endblock %}</title>
+  <meta name="description" content="바이브 코더들이 서로의 서비스를 직접 써보고 피드백의 씨앗을 나누는 첫인상 플랫폼">
+  <meta name="theme-color" content="#0a1f17">
+  <meta name="application-name" content="바이브 포레스트">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="VibeCheck — SHIP · CHECK · IGNITE">
-  <meta property="og:description" content="직접 써본 첫인상으로 서로의 다음 빌드에 불을 붙이는 피드백 품앗이">
-  <meta property="og:image" content="{{ request.url_for('static', path='og-vibecheck.png') }}">
+  <meta property="og:site_name" content="바이브 포레스트">
+  <meta property="og:title" content="바이브 포레스트 — SHIP · CHECK · GROW">
+  <meta property="og:description" content="직접 써본 첫인상으로 서로의 다음 빌드를 키우는 바이브 코더들의 피드백 숲">
+  <meta property="og:image" content="{{ request.url_for('static', path='og-vibe-forest.png') }}?v={{ static_version }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="초록 숲과 주황빛 V가 폭발적으로 성장하는 바이브 포레스트">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{{ request.url_for('static', path='og-vibecheck.png') }}">
+  <meta name="twitter:title" content="바이브 포레스트 — SHIP · CHECK · GROW">
+  <meta name="twitter:description" content="피드백의 씨앗을 심고, 다음 빌드를 더 크게 키우세요.">
+  <meta name="twitter:image" content="{{ request.url_for('static', path='og-vibe-forest.png') }}?v={{ static_version }}">
+  <meta name="twitter:image:alt" content="초록 숲과 주황빛 V가 폭발적으로 성장하는 바이브 포레스트">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v={{ static_version }}">
   <script src="https://unpkg.com/htmx.org@2.0.6/dist/htmx.min.js" integrity="sha384-Akqfrbj/HpNVo8k11SXBb6TlBWmXXlYQrCSqEWmyKJe+hDm3Z/B2WVG4smwBkRVm" crossorigin="anonymous"></script>
   <script src="/static/app.js?v={{ static_version }}" defer></script>
   <link rel="stylesheet" href="/static/style.css?v={{ static_version }}">
@@ -22,14 +30,14 @@
   <a class="skip-link" href="#main-content">본문으로 바로가기</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="logo" href="/" aria-label="VibeCheck 홈">
-        <span class="logo-mark" aria-hidden="true">V!</span>
-        <span>VIBE<em>CHECK</em></span>
+      <a class="logo" href="/" aria-label="VIBE FOREST · 바이브 포레스트 홈">
+        <span class="logo-mark" aria-hidden="true"><span>V</span></span>
+        <span class="logo-wordmark">VIBE<em>FOREST</em></span>
       </a>
       <nav aria-label="주요 메뉴">
         {% if user %}
           <span class="vibes" title="Vibes 잔액">
-            <span class="vibes-label">FUEL</span>
+            <span class="vibes-label">VIBES</span>
             <strong>⚡ {{ user.vibes_balance }}</strong>
           </span>
           <a class="nav-link nav-link--hot" href="/submissions/new">피드백 요청</a>
@@ -40,7 +48,7 @@
           </form>
         {% else %}
           {# 외부(github.com) 리다이렉트로 이어지므로 부스트 없이 전체 페이지 이동 #}
-          <a class="btn btn--header" href="/auth/github/login" hx-boost="false">GitHub로 점화하기</a>
+          <a class="btn btn--header" href="/auth/github/login" hx-boost="false">GitHub로 시작하기</a>
         {% endif %}
       </nav>
     </div>
@@ -53,9 +61,9 @@
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <p class="footer-brand">VIBE<span>CHECK</span></p>
-      <p>만들고, 부딪히고, 더 뜨겁게. 바이브 코더들의 첫인상 피드백 품앗이.</p>
-      <span class="footer-badge">SHIP · CHECK · IGNITE</span>
+      <p class="footer-brand">VIBE<span>FOREST</span></p>
+      <p>만들고, 부딪히고, 함께 키우는 바이브 코더들의 첫인상 피드백 숲.</p>
+      <span class="footer-badge">SHIP · CHECK · GROW</span>
     </div>
   </footer>
 </body>

@@ -1,4 +1,4 @@
-# VibeCheck — 프로젝트 스펙 (Claude Code용)
+# 바이브 포레스트 (Vibe Forest) — 프로젝트 스펙 (Claude Code용)
 
 ## 한 줄 정의
 바이브 코더가 배포 링크를 올리면, 고정된 3문항으로 "첫인상 피드백"을 받고,

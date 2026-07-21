@@ -52,7 +52,7 @@ if settings.is_deployed:
         )
 
 app = FastAPI(
-    title="VibeCheck",
+    title="Vibe Forest",
     dependencies=[Depends(require_csrf)],
     # 운영 API 명세는 인증 없이 외부에 노출하지 않는다.
     docs_url=None if settings.is_deployed else "/docs",

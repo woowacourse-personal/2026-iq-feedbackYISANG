@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}피드백 요청하기 — VibeCheck{% endblock %}
+{% block title %}피드백 요청하기 — 바이브 포레스트{% endblock %}
 
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <p class="section-kicker">IGNITION REQUEST</p>
-    <h1>내 서비스에<br><span>불을 붙여.</span></h1>
+    <p class="section-kicker">GROWTH REQUEST</p>
+    <h1>내 서비스의<br><span>다음 성장을 열어.</span></h1>
     <p class="page-lead">링크와 짧은 맥락만 남겨주세요. 다른 바이브 코더 3명이 직접 써보고, 수정할 수 없는 고정 3문항으로 첫인상을 보냅니다.</p>
   </header>
 
@@ -32,19 +32,19 @@
         </label>
         <div class="form-actions">
           <span class="hint">등록과 동시에 ⚡3이 차감되며 응답 수집이 시작됩니다.</span>
-          <button class="btn btn-lg" type="submit">지금 점화하기 <span>⚡-3</span></button>
+          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>⚡-3</span></button>
         </div>
       </form>
     </div>
 
-    <aside class="fuel-card" aria-label="Vibes 연료 현황">
-      <p class="fuel-card__label">CURRENT FUEL</p>
+    <aside class="fuel-card" aria-label="Vibes 잔액 현황">
+      <p class="fuel-card__label">VIBES BALANCE</p>
       <p class="fuel-card__balance">⚡ {{ user.vibes_balance }}</p>
       <div class="fuel-track" aria-hidden="true"><span{% if user.vibes_balance < 3 %} style="width: {{ (user.vibes_balance / 3 * 100) | round }}%"{% endif %}></span></div>
       {% if user.vibes_balance >= 3 %}
-        <p class="fuel-card__copy"><strong>점화 준비 완료.</strong><br>요청 1건에는 연료 3이 필요합니다.</p>
+        <p class="fuel-card__copy"><strong>성장 준비 완료.</strong><br>요청 1건에는 Vibes 3이 필요합니다.</p>
       {% else %}
-        <p class="fuel-card__copy"><strong>연료가 부족해요.</strong><br>다른 서비스를 테스트하면 ⚡1을 얻습니다.</p>
+        <p class="fuel-card__copy"><strong>Vibes가 부족해요.</strong><br>다른 서비스를 테스트하면 ⚡1을 얻습니다.</p>
       {% endif %}
     </aside>
   </div>

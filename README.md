@@ -1,4 +1,4 @@
-# VibeCheck
+# 바이브 포레스트 (Vibe Forest)
 
 바이브 코더가 배포 링크를 올리면 고정 3문항으로 "첫인상 피드백"을 받고,
 본인도 Vibes(재화)를 벌기 위해 남의 서비스를 테스트해주는 품앗이형 피드백 플랫폼.
@@ -113,7 +113,7 @@ log는 비활성화하고 애플리케이션이 쿼리스트링·쿠키·폼 본
 로그와 `X-Request-ID`를 기록합니다.
 
 운영에서는 `/docs`, `/redoc`, `/openapi.json`이 비활성화됩니다. 커스텀 도메인은
-`ALLOWED_HOSTS=vibecheck.example.com`처럼 추가하세요.
+`ALLOWED_HOSTS=vibeforest.example.com`처럼 추가하세요.
 `healthcheck.railway.app`과 `*.up.railway.app`은 설정값과 무관하게 항상 허용됩니다.
 
 staging은 운영과 별도 PostgreSQL·GitHub OAuth App을 사용하세요. 배포 순서는

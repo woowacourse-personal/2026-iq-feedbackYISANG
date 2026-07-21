@@ -5,17 +5,17 @@
 <section class="hero">
   <div class="hero-copy">
     <p class="hero-eyebrow"><span>LIVE</span> 배포했는데 아무도 안 써본다면</p>
-    <h1>배포는 끝이 아니라,<br><span class="accent">점화</span>다.</h1>
+    <h1>작은 배포가,<br><span class="accent">큰 숲</span>을 깨운다.</h1>
     <p class="hero-sub">
       링크 하나면 바이브 코더 3명이 직접 써보고 솔직한 첫인상을 남깁니다.
-      다른 서비스를 테스트해 연료를 모으고, 다음 빌드에 불을 붙이세요.
+      다른 서비스를 테스트해 Vibes를 모으고, 피드백의 씨앗으로 다음 빌드를 더 크게 키우세요.
     </p>
     <div class="hero-actions">
       <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span>⚡3</span></a>
-      <span class="hero-note">가입 즉시 첫 요청 연료 충전 완료</span>
+      <span class="hero-note">가입 즉시 첫 요청용 Vibes 3 지급</span>
     </div>
   </div>
-  <div class="vibe-loop" aria-label="VibeCheck 이용 방법">
+  <div class="vibe-loop" aria-label="바이브 포레스트 이용 방법">
     <div class="loop-head">
       <span>THE VIBE LOOP</span>
       <strong>ALWAYS ON</strong>
@@ -31,24 +31,24 @@
       </li>
       <li>
         <span class="loop-number">03</span>
-        <div><strong>FUEL UP</strong><p>피드백하며 Vibes를 번다</p></div>
+        <div><strong>GROW IT</strong><p>피드백하며 Vibes를 번다</p></div>
       </li>
     </ol>
     <p class="loop-stamp">NO FLUFF · JUST FIRST IMPACT</p>
   </div>
 </section>
 <div class="ticker" aria-hidden="true">
-  <span>BUILD LOUD</span><i>✦</i><span>FEEDBACK FAST</span><i>✦</i><span>SHIP BETTER</span><i>✦</i><span>VIBE TOGETHER</span>
+  <span>BUILD LOUD</span><i>✦</i><span>FEEDBACK FAST</span><i>✦</i><span>SHIP BETTER</span><i>✦</i><span>GROW TOGETHER</span>
 </div>
 {% endif %}
 
 <section class="board-head">
   <div>
     <p class="section-kicker">{% if user %}YOUR NEXT MISSION{% else %}LIVE FEEDBACK BOARD{% endif %}</p>
-    <h2>지금 <span>뜨거운</span> 서비스</h2>
-    {% if user %}<p class="muted">직접 써보고 진짜 첫인상을 남기면 연료 <strong>⚡+1</strong></p>{% else %}<p class="muted">먼저 만든 사람들이 지금 피드백을 기다리고 있어요.</p>{% endif %}
+    <h2>지금 <span>자라는</span> 서비스</h2>
+    {% if user %}<p class="muted">직접 써보고 진짜 첫인상을 남기면 Vibes <strong>⚡+1</strong></p>{% else %}<p class="muted">먼저 만든 사람들이 지금 피드백을 기다리고 있어요.</p>{% endif %}
   </div>
-  {% if user %}<a class="btn" href="/submissions/new">내 서비스 점화하기 <span aria-hidden="true">↗</span></a>{% endif %}
+  {% if user %}<a class="btn" href="/submissions/new">내 서비스 키우기 <span aria-hidden="true">↗</span></a>{% endif %}
 </section>
 
 {% include "partials/board.html" %}

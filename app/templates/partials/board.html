@@ -44,7 +44,7 @@
       </a>
       <p class="card-desc">{{ item.submission.description }}</p>
       <div class="heat-meter" title="응답 {{ item.count }}/{{ item.submission.responses_needed }}">
-        <span class="heat-label">FEEDBACK HEAT</span>
+        <span class="heat-label">FEEDBACK GROWTH</span>
         <span class="dots" aria-hidden="true">
           {% for i in range(item.submission.responses_needed) %}<span class="dot {% if i < item.count %}filled{% endif %}"></span>{% endfor %}
         </span>

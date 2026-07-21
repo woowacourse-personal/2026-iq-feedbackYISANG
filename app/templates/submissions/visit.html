@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}서비스 열기 — VibeCheck{% endblock %}
+{% block title %}서비스 열기 — 바이브 포레스트{% endblock %}
 
 {% block content %}
 <div class="page-shell">
@@ -17,7 +17,7 @@
     </div>
     <div class="card-top"><h3>{{ submission.title }}</h3></div>
     <span class="card-url">{{ submission.url }}</span>
-    <p class="card-desc">외부 서비스는 이 새 탭에서 열립니다. 확인을 마치면 원래 VibeCheck 탭으로 돌아가 응답을 완성하세요.</p>
+    <p class="card-desc">외부 서비스는 이 새 탭에서 열립니다. 확인을 마치면 원래 바이브 포레스트 탭으로 돌아가 응답을 완성하세요.</p>
     <a id="visit-target" class="btn btn-lg" href="{{ submission.url }}" target="_self" rel="noopener noreferrer">서비스로 이동하기 <span aria-hidden="true">↗</span></a>
   </article>
 </div>

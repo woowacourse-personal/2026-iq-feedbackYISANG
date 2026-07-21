@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}마이페이지 — VibeCheck{% endblock %}
+{% block title %}마이페이지 — 바이브 포레스트{% endblock %}
 
 {% block content %}
 <header class="page-heading">
   <p class="section-kicker">MY VIBE STATION</p>
-  <h1>연료를 모으고,<br><span>다음 빌드로.</span></h1>
+  <h1>Vibes를 모으고,<br><span>다음 빌드로.</span></h1>
 </header>
 
 <section class="profile-card card" aria-label="프로필과 Vibes 잔액">
   <span class="avatar avatar-lg">{{ user.github_username[:1] | upper }}</span>
   <div><strong>{{ user.github_username }}</strong><p class="muted">GITHUB MAKER · READY TO SHIP</p></div>
-  <span class="vibes vibes-lg"><span class="vibes-label">CURRENT FUEL</span><strong>⚡ {{ user.vibes_balance }}</strong></span>
+  <span class="vibes vibes-lg"><span class="vibes-label">VIBES BALANCE</span><strong>⚡ {{ user.vibes_balance }}</strong></span>
 </section>
 
 <section class="reputation-card card" aria-label="비공개 응답 품질 평판">
@@ -64,11 +64,11 @@
 
 <section class="dashboard-section">
   <div class="section-head">
-    <div><p class="section-kicker">FUEL LOG</p><h2>Vibes 내역</h2></div>
+    <div><p class="section-kicker">VIBES LOG</p><h2>Vibes 내역</h2></div>
     <span class="section-count">최근 20건 · 원장 기록</span>
   </div>
   {% if not ledger %}
-    <div class="empty"><span class="empty-code">NO FUEL LOG</span><p>아직 내역이 없습니다.</p></div>
+    <div class="empty"><span class="empty-code">NO VIBES YET</span><p>아직 내역이 없습니다.</p></div>
   {% else %}
   <div class="card ledger-card">
     <table class="ledger">
@@ -99,7 +99,7 @@
   {% if not my_submissions %}
     <div class="empty">
       <span class="empty-code">NOTHING SHIPPED YET</span>
-      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 요청을 점화해보세요</a> (⚡3 차감)</p>
+      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 피드백 씨앗을 심어보세요</a> (⚡3 차감)</p>
     </div>
   {% endif %}
   <ul class="cards">
@@ -114,7 +114,7 @@
         </span>
       </div>
       <div class="heat-meter" title="응답 {{ count }}/{{ submission.responses_needed }}">
-        <span class="heat-label">FEEDBACK HEAT</span>
+        <span class="heat-label">FEEDBACK GROWTH</span>
         <span class="dots" aria-hidden="true">{% for i in range(submission.responses_needed) %}<span class="dot {% if i < count %}filled{% endif %}"></span>{% endfor %}</span>
         <strong>{{ count }}/{{ submission.responses_needed }}</strong>
       </div>
