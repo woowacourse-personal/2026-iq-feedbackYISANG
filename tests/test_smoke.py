@@ -13,6 +13,9 @@ def test_index_returns_200():
     assert "FEEDBACK YISANG" in res.text
     assert "피드백, 그 이상." in res.text
     assert "만든 사람의 의도와," in res.text
+    assert "WINGS 03" in res.text
+    assert "날개 3개" in res.text
+    assert "Vibes" not in res.text
     assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
     assert 'href="/static/favicon.svg?' in res.text
     assert "og-feedback-yisang.png" in res.text

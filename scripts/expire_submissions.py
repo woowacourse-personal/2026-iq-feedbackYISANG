@@ -1,4 +1,4 @@
-"""기한이 지난 피드백 요청을 만료하고 미사용 Vibes를 환불한다.
+"""기한이 지난 피드백 요청을 만료하고 사용하지 않은 Wings를 돌려준다.
 
 실행 예시::
 
@@ -20,7 +20,7 @@ def main() -> None:
         results = expire_due_submissions(db, limit=args.limit)
 
     refunded = sum(result.refund_amount for result in results)
-    print(f"만료 {len(results)}건 처리, Vibes {refunded} 환불")
+    print(f"만료 {len(results)}건 처리, 날개 {refunded}개 반환")
 
 
 if __name__ == "__main__":

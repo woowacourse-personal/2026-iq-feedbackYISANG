@@ -57,7 +57,7 @@ def _respond(db, submission, responder, **overrides):
     )
 
 
-def test_응답_시_Vibes_1_적립과_collecting_전환(db, make_user):
+def test_응답_시_날개_1개_적립과_collecting_전환(db, make_user):
     _, submission = _make_submission(db, make_user)
     responder = make_user(balance=0)
 

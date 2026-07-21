@@ -36,9 +36,9 @@
       </a>
       <nav aria-label="주요 메뉴">
         {% if user %}
-          <span class="vibes" title="Vibes 잔액" aria-label="Vibes 잔액 {{ user.vibes_balance }}">
-            <span class="vibes-label">VIBES</span>
-            <strong>{{ user.vibes_balance }}</strong>
+          <span class="vibes" title="날개 잔액" aria-label="날개 잔액 {{ user.vibes_balance }}개">
+            <span class="vibes-label">WINGS</span>
+            <strong>{{ "%02d" | format(user.vibes_balance) }}</strong>
           </span>
           <a class="nav-link nav-link--hot" href="/submissions/new"{% if request.url.path == "/submissions/new" %} aria-current="page"{% endif %}>피드백 요청</a>
           <a class="nav-link" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}>내 기록</a>

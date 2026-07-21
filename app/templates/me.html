@@ -8,10 +8,10 @@
   <h1>받은 피드백과,<br><span>내가 남긴 문장들.</span></h1>
 </header>
 
-<section class="profile-card card" aria-label="프로필과 Vibes 잔액">
+<section class="profile-card card" aria-label="프로필과 날개 잔액">
   <span class="avatar avatar-lg">{{ user.github_username[:1] | upper }}</span>
   <div><strong>{{ user.github_username }}</strong><p class="muted">GITHUB MEMBER · MAKER / READER</p></div>
-  <span class="vibes vibes-lg"><span class="vibes-label">VIBES BALANCE</span><strong>{{ user.vibes_balance }}</strong></span>
+  <span class="vibes vibes-lg" aria-label="날개 잔액 {{ user.vibes_balance }}개"><span class="vibes-label">WINGS BALANCE</span><strong>{{ "%02d" | format(user.vibes_balance) }}</strong></span>
 </section>
 
 <section class="reputation-card card" aria-label="비공개 응답 품질 평판">
@@ -64,15 +64,15 @@
 
 <section class="dashboard-section">
   <div class="section-head">
-    <div><p class="section-kicker">VIBES LEDGER</p><h2>Vibes 내역</h2></div>
-    <span class="section-count">최근 20건 · 원장 기록</span>
+    <div><p class="section-kicker">WINGS HISTORY</p><h2>날개 내역</h2></div>
+    <span class="section-count">최근 20건 · 변경 기록</span>
   </div>
   {% if not ledger %}
-    <div class="empty"><span class="empty-code">NO VIBES YET</span><p>아직 내역이 없습니다.</p></div>
+    <div class="empty"><span class="empty-code">NO WINGS YET</span><p>아직 내역이 없습니다.</p></div>
   {% else %}
-  <div class="card ledger-card" role="region" aria-label="최근 Vibes 원장 내역" tabindex="0">
+  <div class="card ledger-card" role="region" aria-label="최근 날개 원장 내역" tabindex="0">
     <table class="ledger">
-      <caption class="sr-only">최근 Vibes 원장 내역</caption>
+      <caption class="sr-only">최근 날개 원장 내역</caption>
       <thead>
         <tr><th>일시</th><th>내용</th><th class="num">증감</th></tr>
       </thead>
@@ -100,7 +100,7 @@
   {% if not my_submissions %}
     <div class="empty">
       <span class="empty-code">NO SUBMISSION YET</span>
-      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 피드백 요청을 남겨보세요</a> (Vibes 3 차감)</p>
+      <p>아직 올린 요청이 없습니다.<br><a href="/submissions/new">첫 피드백 요청을 남겨보세요</a> (날개 3개 차감)</p>
     </div>
   {% endif %}
   <ul class="cards">
@@ -136,13 +136,13 @@
   {% if not my_responses %}
     <div class="empty">
       <span class="empty-code">NO RESPONSE YET</span>
-      <p>아직 남긴 응답이 없습니다.<br><a href="/">열려 있는 요청에 첫인상을 남겨보세요</a> (Vibes +1)</p>
+      <p>아직 남긴 응답이 없습니다.<br><a href="/">열려 있는 요청에 첫인상을 남겨보세요</a> (+1 WING)</p>
     </div>
   {% endif %}
   <ul class="cards">
     {% for r in my_responses %}
     <li class="card">
-      <div class="card-signal"><span>RESPONSE SENT</span><span class="done">+1 VIBE</span></div>
+      <div class="card-signal"><span>RESPONSE SENT</span><span class="done">+1 WING</span></div>
       <div class="card-top">
         <h3>{{ r.submission.title }}</h3>
         <span class="stars" aria-label="흥미 {{ r.answer_2_interest_score }}점, 5점 만점">

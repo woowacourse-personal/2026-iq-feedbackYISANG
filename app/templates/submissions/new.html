@@ -14,7 +14,7 @@
 
   <div class="form-layout">
     <div class="form-panel">
-      {# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 중복 등록(Vibes -6)을 막는다 #}
+      {# hx-disabled-elt: 제출 중 버튼을 비활성화해 더블클릭으로 인한 날개 6개 중복 사용을 막는다 #}
       <form method="post" action="/submissions" class="form" hx-disabled-elt="find button">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="request_key" value="{{ form.request_key }}">
@@ -31,20 +31,20 @@
           <textarea id="submission-description" name="description" rows="6" placeholder="서비스가 해결하는 문제와 특히 확인하고 싶은 첫인상을 알려주세요." required>{{ form.description or '' }}</textarea>
         </label>
         <div class="form-actions">
-          <span class="hint">등록과 동시에 Vibes 3이 차감되며 응답 수집이 시작됩니다.</span>
-          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>−3 VIBES</span></button>
+          <span class="hint">등록과 동시에 날개 3개가 차감되며 응답 수집이 시작됩니다.</span>
+          <button class="btn btn-lg" type="submit">피드백 요청하기 <span>−3 WINGS</span></button>
         </div>
       </form>
     </div>
 
-    <aside class="fuel-card" aria-label="Vibes 잔액 현황">
-      <p class="fuel-card__label">VIBES BALANCE</p>
-      <p class="fuel-card__balance">{{ user.vibes_balance }}</p>
+    <aside class="fuel-card" aria-label="날개 잔액 현황">
+      <p class="fuel-card__label">WINGS BALANCE</p>
+      <p class="fuel-card__balance">{{ "%02d" | format(user.vibes_balance) }}</p>
       <div class="fuel-track" aria-hidden="true"><span{% if user.vibes_balance < 3 %} style="width: {{ (user.vibes_balance / 3 * 100) | round }}%"{% endif %}></span></div>
       {% if user.vibes_balance >= 3 %}
-        <p class="fuel-card__copy"><strong>요청할 수 있습니다.</strong><br>요청 1건에는 Vibes 3이 필요합니다.</p>
+        <p class="fuel-card__copy"><strong>요청할 수 있습니다.</strong><br>요청 1건에는 날개 3개가 필요합니다.</p>
       {% else %}
-        <p class="fuel-card__copy"><strong>Vibes가 부족해요.</strong><br>다른 서비스를 직접 써보고 응답하면 Vibes 1을 얻습니다.</p>
+        <p class="fuel-card__copy"><strong>날개가 부족해요.</strong><br>다른 서비스를 직접 써보고 응답하면 날개 1개를 얻습니다.</p>
       {% endif %}
     </aside>
   </div>

@@ -28,13 +28,13 @@
         <p>응답 기한 {{ submission.expires_at.strftime("%Y.%m.%d %H:%M") }} · 미사용 응답 슬롯은 만료 또는 취소 시 자동 환불됩니다.</p>
         <form method="post" action="/submissions/{{ submission.id }}/cancel" hx-disabled-elt="find button">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <button class="btn btn-ghost" type="submit">요청 취소하고 미사용 Vibes 환불</button>
+          <button class="btn btn-ghost" type="submit">요청 취소하고 사용하지 않은 날개 돌려받기</button>
         </form>
       </div>
       {% elif submission.status.value == "expired" %}
-      <p class="submission-lifecycle">응답 기한이 지나 닫혔습니다. 모이지 않은 응답 수만큼 Vibes가 환불됐어요.</p>
+      <p class="submission-lifecycle">응답 기한이 지나 닫혔습니다. 모이지 않은 응답 수만큼 날개를 돌려드렸어요.</p>
       {% elif submission.status.value == "cancelled" %}
-      <p class="submission-lifecycle">취소된 요청입니다. 모이지 않은 응답 수만큼 Vibes가 환불됐어요.</p>
+      <p class="submission-lifecycle">취소된 요청입니다. 모이지 않은 응답 수만큼 날개를 돌려드렸어요.</p>
       {% endif %}
       {% if avg_score is not none %}
       <div class="result-metric">

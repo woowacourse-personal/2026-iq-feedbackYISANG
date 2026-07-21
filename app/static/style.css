@@ -409,6 +409,14 @@ h3 { letter-spacing: -0.025em; }
   line-height: 1.55;
 }
 
+.hero-note strong {
+  display: block;
+  margin-bottom: 0.18rem;
+  color: var(--cobalt-deep);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+}
+
 .vibe-loop {
   align-self: end;
   padding: 1.4rem;

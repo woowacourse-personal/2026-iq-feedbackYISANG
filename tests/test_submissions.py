@@ -8,7 +8,7 @@ from app.services.submissions import SubmissionError
 from app.services.vibes import InsufficientVibesError
 
 
-def test_요청_등록_시_Vibes_3_차감(db, make_user):
+def test_요청_등록_시_날개_3개_차감(db, make_user):
     user = make_user(balance=3)
 
     submission = submission_service.create_submission(

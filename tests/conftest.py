@@ -73,7 +73,7 @@ def make_user(db):
         if balance not in (0, vibes.SIGNUP_BONUS):
             raise ValueError(
                 "테스트 사용자는 실제 가입 흐름과 같은 0 또는 가입 보너스 "
-                f"{vibes.SIGNUP_BONUS} Vibes만 지원합니다."
+                f"{vibes.SIGNUP_BONUS} Wings만 지원합니다."
             )
         counter["n"] += 1
         user = User(

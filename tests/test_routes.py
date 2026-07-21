@@ -118,7 +118,11 @@ def test_비로그인_요청_등록_폼은_로그인으로_리다이렉트(clien
 def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     user = make_user(balance=3)
     login(user)
-    csrf_token = _csrf_token(client.get("/submissions/new").text)
+    new_page = client.get("/submissions/new")
+    assert "WINGS BALANCE" in new_page.text
+    assert "−3 WINGS" in new_page.text
+    assert "VIBES" not in new_page.text
+    csrf_token = _csrf_token(new_page.text)
 
     res = client.post(
         "/submissions",
@@ -153,7 +157,7 @@ def test_잔액_부족_시_등록_폼에_에러_표시(client, login, make_user)
     )
 
     assert res.status_code == 200
-    assert "Vibes 잔액이 부족합니다" in res.text
+    assert "날개가 부족합니다" in res.text
 
 
 def test_남의_결과_페이지는_403(client, login, make_user, db):
@@ -292,7 +296,7 @@ def test_404는_HTML_에러_페이지(client):
     assert "페이지를 찾을 수 없어요" in res.text
 
 
-def test_요청자_취소_라우트는_미사용_Vibes를_환불(
+def test_요청자_취소_라우트는_미사용_날개를_돌려준다(
     client, login, make_user, db
 ):
     requester = make_user(balance=3)

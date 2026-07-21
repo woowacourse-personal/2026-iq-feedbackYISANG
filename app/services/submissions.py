@@ -137,7 +137,7 @@ def create_submission(
     description: str,
     request_key: UUID | str | None = None,
 ) -> Submission:
-    """요청을 생성하고 Vibes 3을 차감한다 (한 트랜잭션).
+    """요청을 생성하고 Wings 3개를 차감한다 (한 트랜잭션).
 
     잔액이 부족하면 InsufficientVibesError가 올라오며,
     호출자는 예외 시 rollback해야 한다.
@@ -250,7 +250,7 @@ def submit_response(
     review_attempt_id: UUID | str,
     now: datetime | None = None,
 ) -> Response:
-    """응답을 저장하고 Vibes 1을 적립하며 상태를 전환한다 (한 트랜잭션).
+    """응답을 저장하고 Wing 1개를 적립하며 상태를 전환한다 (한 트랜잭션).
 
     동시 응답 경쟁(3건 초과)을 막기 위해 submission 행을 잠근 뒤 진행한다.
     """

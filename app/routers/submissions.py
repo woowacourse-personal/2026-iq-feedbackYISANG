@@ -65,12 +65,12 @@ def create_submission(
         )
     except InsufficientVibesError:
         db.rollback()
-        error = "Vibes 잔액이 부족합니다. 다른 요청에 응답하고 Vibes를 모아보세요."
+        error = "날개가 부족합니다. 다른 요청에 응답하고 날개를 모아보세요."
     except SubmissionError as e:
         db.rollback()
         error = str(e)
     else:
-        flash(request, "요청이 등록됐습니다 (Vibes -3). 응답 3건이 모이면 완료돼요.")
+        flash(request, "요청이 등록됐습니다. 날개 3개를 사용했어요. 응답 3건이 모이면 완료돼요.")
         return RedirectResponse(f"/submissions/{submission.id}/result", status_code=303)
 
     return templates.TemplateResponse(
@@ -222,7 +222,7 @@ def submit_response(
                 },
             },
         )
-    flash(request, "응답이 등록됐습니다. Vibes +1이 적립됐어요.")
+    flash(request, "응답이 등록됐습니다. 날개 1개를 받았어요.")
     return RedirectResponse("/", status_code=303)
 
 
@@ -247,7 +247,7 @@ def cancel_submission(
         if result.changed:
             flash(
                 request,
-                f"요청을 취소하고 사용하지 않은 Vibes {result.refund_amount}을 환불했어요.",
+                f"요청을 취소하고 사용하지 않은 날개 {result.refund_amount}개를 돌려드렸어요.",
                 "info",
             )
         else:

@@ -1,6 +1,6 @@
-"""Vibes 재화 처리 서비스.
+"""Wings 재화 처리 서비스 (내부 Vibes 식별자는 호환성을 위해 유지).
 
-모든 Vibes 증감은 이 모듈을 통해서만 일어난다 (절대 원칙 2).
+모든 Wings 증감은 이 모듈을 통해서만 일어난다 (절대 원칙 2).
 - users.vibes_balance를 직접 UPDATE하지 않는다.
 - VibesLedger insert 후 원장 합계로 잔액을 재계산해 캐시를 갱신한다.
 - 잔액이 음수가 되는 트랜잭션은 거부한다.
@@ -17,7 +17,7 @@ RESPONSE_REWARD = 1
 
 
 class InsufficientVibesError(Exception):
-    """잔액이 부족해 Vibes를 차감할 수 없을 때 발생한다."""
+    """잔액이 부족해 Wings를 차감할 수 없을 때 발생한다."""
 
 
 def apply_delta(
@@ -59,7 +59,7 @@ def apply_delta(
     )
     if balance < 0:
         raise InsufficientVibesError(
-            f"Vibes 잔액이 부족합니다. (현재 {user.vibes_balance}, 필요 {-delta})"
+            f"날개가 부족합니다. (보유 {user.vibes_balance}개, 필요 {-delta}개)"
         )
     user.vibes_balance = balance
     return entry

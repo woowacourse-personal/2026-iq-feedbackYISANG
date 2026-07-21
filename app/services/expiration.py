@@ -1,4 +1,4 @@
-"""요청 만료·취소와 미사용 Vibes 환불 처리."""
+"""요청 만료·취소와 사용하지 않은 Wings 반환 처리."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
