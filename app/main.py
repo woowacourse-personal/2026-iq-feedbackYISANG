@@ -1,19 +1,29 @@
 import logging
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import settings
 from app.database import SessionLocal
+from app.http_middleware import (
+    RequestBodyLimitMiddleware,
+    apply_security_headers,
+    request_id_for,
+    secure_access_log,
+)
 from app.models import User
-from app.routers import auth, pages, submissions
+from app.routers import auth, health, pages, submissions
+from app.security import require_csrf
 from app.templating import templates
 
 if settings.session_secret in ("dev-secret-change-me", "change-me"):
-    if settings.is_production:
+    if settings.is_deployed:
         # 공개된 기본 키로는 세션 쿠키를 누구나 위조할 수 있으므로 기동을 거부한다.
         raise RuntimeError(
             "프로덕션에서는 SESSION_SECRET을 반드시 설정해야 합니다. "
@@ -24,15 +34,52 @@ if settings.session_secret in ("dev-secret-change-me", "change-me"):
         "임의 유저로 로그인할 수 있으므로 배포 전 반드시 변경하세요."
     )
 
-app = FastAPI(title="VibeCheck")
+if settings.is_deployed:
+    missing_oauth = [
+        name
+        for name, value in (
+            ("GITHUB_CLIENT_ID", settings.github_client_id),
+            ("GITHUB_CLIENT_SECRET", settings.github_client_secret),
+        )
+        if not value
+    ]
+    callback = urlsplit(settings.github_oauth_redirect_uri)
+    if missing_oauth or callback.scheme != "https" or not callback.netloc:
+        missing = ", ".join(missing_oauth) or "HTTPS GITHUB_OAUTH_REDIRECT_URI"
+        raise RuntimeError(
+            "staging/production OAuth 설정이 안전하지 않습니다. "
+            f"다음 값을 확인하세요: {missing}"
+        )
+
+app = FastAPI(
+    title="VibeCheck",
+    dependencies=[Depends(require_csrf)],
+    # 운영 API 명세는 인증 없이 외부에 노출하지 않는다.
+    docs_url=None if settings.is_deployed else "/docs",
+    redoc_url=None if settings.is_deployed else "/redoc",
+    openapi_url=None if settings.is_deployed else "/openapi.json",
+)
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.session_secret,
     # 프로덕션(HTTPS)에서는 세션 쿠키를 Secure로 제한한다
-    https_only=settings.is_production,
+    https_only=settings.is_deployed,
+    same_site="lax",
+    session_cookie="vibecheck_session",
 )
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=settings.allowed_host_list,
+    www_redirect=False,
+)
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_bytes=settings.max_request_body_bytes,
+)
+app.middleware("http")(secure_access_log)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
+app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(pages.router)
 app.include_router(submissions.router)
@@ -53,8 +100,12 @@ def _current_user_safe(request: Request) -> User | None:
         return None
     if user_id is None:
         return None
-    with SessionLocal() as db:
-        return db.get(User, user_id)
+    try:
+        with SessionLocal() as db:
+            return db.get(User, user_id)
+    except SQLAlchemyError:
+        # 원래 예외를 보여주려는 중 DB까지 장애여도 오류 페이지는 렌더링한다.
+        return None
 
 
 def _render_error(request: Request, status_code: int, detail: str | None):
@@ -90,4 +141,7 @@ async def validation_exception_as_html(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def server_error_as_html(request: Request, exc: Exception):
     logging.getLogger(__name__).exception("처리되지 않은 서버 오류", exc_info=exc)
-    return _render_error(request, 500, "잠시 후 다시 시도해주세요.")
+    response = _render_error(request, 500, "잠시 후 다시 시도해주세요.")
+    # Exception 핸들러는 Starlette의 최외곽 ServerErrorMiddleware에서 실행되어
+    # 일반 HTTP 미들웨어의 응답 후처리를 거치지 않으므로 직접 동일 헤더를 붙인다.
+    return apply_security_headers(response, request_id=request_id_for(request))

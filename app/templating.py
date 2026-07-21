@@ -3,20 +3,28 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-# style.css 수정시각을 버전으로 써서 브라우저 캐시를 자동 무효화한다.
-_STYLE_PATH = Path(__file__).parent / "static" / "style.css"
+from app.security import get_csrf_token
+
+# 정적 자산 수정시각을 버전으로 써서 브라우저 캐시를 자동 무효화한다.
+_STATIC_PATHS = (
+    Path(__file__).parent / "static" / "style.css",
+    Path(__file__).parent / "static" / "app.js",
+)
 
 
 def _static_version() -> int:
     try:
-        return int(_STYLE_PATH.stat().st_mtime)
+        return int(max(path.stat().st_mtime for path in _STATIC_PATHS))
     except OSError:
         return 0
 
 
-def _flash_context(request: Request) -> dict:
-    """세션의 플래시 메시지를 꺼내(1회성) 모든 템플릿에 주입한다."""
-    context = {"static_version": _static_version()}
+def _common_context(request: Request) -> dict:
+    """모든 템플릿에 공통 보안 토큰과 플래시 메시지를 주입한다."""
+    context = {
+        "static_version": _static_version(),
+        "csrf_token": get_csrf_token(request),
+    }
     try:
         context["flash"] = request.session.pop("flash", None)
     except AssertionError:
@@ -26,5 +34,5 @@ def _flash_context(request: Request) -> dict:
 
 
 templates = Jinja2Templates(
-    directory="app/templates", context_processors=[_flash_context]
+    directory="app/templates", context_processors=[_common_context]
 )

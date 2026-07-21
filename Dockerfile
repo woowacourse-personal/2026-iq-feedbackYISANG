@@ -12,5 +12,5 @@ COPY . .
 
 EXPOSE 8000
 
-# 기동 시 마이그레이션을 적용한 뒤 서버를 올린다 (단일 인스턴스 MVP 기준)
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+# DB 마이그레이션은 배포 플랫폼의 pre-deploy 단계에서 한 번만 실행한다.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=*", "--no-access-log"]

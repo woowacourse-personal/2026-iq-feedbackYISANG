@@ -6,6 +6,7 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+AGENTS.md
 tests/
 docker-compose.yml
 README.md

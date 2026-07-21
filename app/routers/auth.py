@@ -1,3 +1,4 @@
+import logging
 import secrets
 from urllib.parse import urlencode
 
@@ -18,6 +19,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize"
 GITHUB_TOKEN_URL = "https://github.com/login/oauth/access_token"
 GITHUB_USER_API = "https://api.github.com/user"
+logger = logging.getLogger(__name__)
 
 
 @router.get("/github/login")
@@ -34,7 +36,8 @@ def github_login(request: Request):
         {
             "client_id": settings.github_client_id,
             "redirect_uri": settings.github_oauth_redirect_uri,
-            "scope": "read:user user:email",
+            # MVP에서 이메일은 사용하지 않으므로 최소 권한만 요청한다.
+            "scope": "read:user",
             "state": state,
         }
     )
@@ -60,45 +63,105 @@ def github_callback(
         return RedirectResponse("/")
 
     saved_state = request.session.pop("oauth_state", None)
-    if saved_state is None or saved_state != state:
+    if (
+        not isinstance(saved_state, str)
+        or not secrets.compare_digest(saved_state, state)
+    ):
         raise HTTPException(status_code=400, detail="잘못된 OAuth state입니다.")
 
-    with httpx.Client(timeout=10) as client:
-        token_res = client.post(
-            GITHUB_TOKEN_URL,
-            data={
-                "client_id": settings.github_client_id,
-                "client_secret": settings.github_client_secret,
-                "code": code,
-                "redirect_uri": settings.github_oauth_redirect_uri,
-            },
-            headers={"Accept": "application/json"},
-        )
-        access_token = token_res.json().get("access_token")
-        if not access_token:
-            raise HTTPException(
-                status_code=400, detail="GitHub 토큰 교환에 실패했습니다."
+    request_id = getattr(request.state, "request_id", "unknown")
+    stage = "token"
+    try:
+        with httpx.Client(timeout=httpx.Timeout(10, connect=5)) as client:
+            token_res = client.post(
+                GITHUB_TOKEN_URL,
+                data={
+                    "client_id": settings.github_client_id,
+                    "client_secret": settings.github_client_secret,
+                    "code": code,
+                    "redirect_uri": settings.github_oauth_redirect_uri,
+                },
+                headers={"Accept": "application/json"},
             )
-        user_res = client.get(
-            GITHUB_USER_API,
-            headers={"Authorization": f"Bearer {access_token}"},
-        )
-        gh_user = user_res.json()
+            token_res.raise_for_status()
+            token_payload = token_res.json()
+            if not isinstance(token_payload, dict):
+                raise ValueError("unexpected token response")
+            access_token = token_payload.get("access_token")
+            if not isinstance(access_token, str) or not access_token:
+                raise ValueError("missing access token")
 
-    user = db.scalar(select(User).where(User.github_id == gh_user["id"]))
+            stage = "user"
+            user_res = client.get(
+                GITHUB_USER_API,
+                headers={
+                    "Authorization": f"Bearer {access_token}",
+                    "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                },
+            )
+            user_res.raise_for_status()
+            gh_user = user_res.json()
+    except httpx.HTTPStatusError as exc:
+        # 응답 본문에는 토큰 관련 정보가 포함될 수 있어 상태 코드만 기록한다.
+        logger.warning(
+            "GitHub OAuth %s 응답 실패 status=%s request_id=%s",
+            stage,
+            exc.response.status_code,
+            request_id,
+        )
+        status_code = 400 if stage == "token" else 502
+        raise HTTPException(
+            status_code=status_code,
+            detail="GitHub 인증을 완료하지 못했습니다. 잠시 후 다시 시도해주세요.",
+        ) from exc
+    except httpx.RequestError as exc:
+        logger.warning(
+            "GitHub OAuth %s 연결 실패 request_id=%s error=%s",
+            stage,
+            request_id,
+            type(exc).__name__,
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="GitHub에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.",
+        ) from exc
+    except (ValueError, TypeError) as exc:
+        logger.warning(
+            "GitHub OAuth %s 응답 형식 오류 request_id=%s",
+            stage,
+            request_id,
+        )
+        raise HTTPException(
+            status_code=400 if stage == "token" else 502,
+            detail="GitHub 인증 응답을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.",
+        ) from exc
+
+    if not isinstance(gh_user, dict):
+        raise HTTPException(status_code=502, detail="GitHub 사용자 정보를 확인할 수 없습니다.")
+    github_id = gh_user.get("id")
+    github_username = gh_user.get("login")
+    github_email = gh_user.get("email")
+    if not isinstance(github_email, str):
+        github_email = None
+    if not isinstance(github_id, int) or not isinstance(github_username, str):
+        logger.warning("GitHub 사용자 필드 누락 request_id=%s", request_id)
+        raise HTTPException(status_code=502, detail="GitHub 사용자 정보를 확인할 수 없습니다.")
+
+    user = db.scalar(select(User).where(User.github_id == github_id))
     is_new_user = user is None
     if user is None:
         user = User(
-            github_id=gh_user["id"],
-            github_username=gh_user["login"],
-            email=gh_user.get("email"),
+            github_id=github_id,
+            github_username=github_username,
+            email=github_email,
         )
         db.add(user)
         db.flush()
         vibes.grant_signup_bonus(db, user)
     else:
         # 유저명이 바뀌었을 수 있으므로 로그인 시 최신화한다.
-        user.github_username = gh_user["login"]
+        user.github_username = github_username
     db.commit()
 
     request.session["user_id"] = user.id
@@ -109,8 +172,8 @@ def github_callback(
     return RedirectResponse("/")
 
 
-@router.get("/logout")
+@router.post("/logout")
 def logout(request: Request):
     request.session.clear()
     flash(request, "로그아웃 됐습니다.", "info")
-    return RedirectResponse("/")
+    return RedirectResponse("/", status_code=303)
