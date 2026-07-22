@@ -21,6 +21,11 @@ def test_index_returns_200():
     assert "날개 3개" in res.text
     assert "WINGS" not in res.text
     assert "Vibes" not in res.text
+    assert "INTENT · IMPRESSION · REVISION" not in res.text
+    assert (
+        'content="의식의 흐름으로 만든 서비스를 서로 써보고, '
+        '피드백을 품앗이하는 곳."' in res.text
+    )
     assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
     assert 'href="/static/favicon-yisang.png?' in res.text
     assert 'src="/static/logo-yisang.png?' in res.text

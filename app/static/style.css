@@ -289,8 +289,9 @@ h3 { letter-spacing: -0.025em; }
 .account-menu > summary::-webkit-details-marker { display: none; }
 
 .account-trigger {
+  min-width: 52px;
   min-height: 44px;
-  padding: 0.42rem 0.62rem;
+  padding: 0.35rem 0.52rem;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -307,14 +308,11 @@ h3 { letter-spacing: -0.025em; }
 .account-trigger__avatar {
   width: 1.8rem;
   height: 1.8rem;
-  display: inline-grid;
-  place-items: center;
-  color: #fff;
+  display: block;
   background: var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 50%;
-  font-family: var(--font-serif);
-  font-size: 0.75rem;
-  font-weight: 400;
+  object-fit: cover;
 }
 
 .account-chevron {
@@ -358,13 +356,16 @@ h3 { letter-spacing: -0.025em; }
 .account-identity {
   padding: 0.65rem;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.7rem;
+  color: var(--ink-soft);
+  border-radius: 2px;
+  text-decoration: none;
 }
 
-.account-identity__copy { min-width: 0; display: grid; gap: 0.15rem; }
-.account-identity__copy small { color: var(--text-muted); font-size: 0.67rem; }
+.account-identity:hover { color: var(--signal-deep); background: var(--signal-soft); }
+.account-identity__copy { min-width: 0; display: grid; }
 
 .account-identity__copy strong {
   overflow: hidden;
@@ -433,7 +434,7 @@ h3 { letter-spacing: -0.025em; }
   min-height: 142px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
   gap: 2rem;
   font-size: 0.85rem;
@@ -460,16 +461,7 @@ h3 { letter-spacing: -0.025em; }
   margin: 0;
   font-family: var(--font-serif);
   font-size: 0.98rem;
-  text-align: center;
-}
-
-.footer-badge {
-  padding-left: 1rem;
-  color: var(--signal-on-dark);
-  border-left: 1px solid #5e6068;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  text-align: right;
 }
 
 /* Hero */
@@ -777,27 +769,20 @@ li.card:focus-within::before { transform: scaleX(1); }
   letter-spacing: -0.03em;
 }
 
-.card-url {
-  display: block;
-  max-width: 100%;
-  margin-top: 0.5rem;
-  overflow: hidden;
-  color: var(--signal-deep);
-  font-size: 0.78rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.card-url:hover { text-decoration: underline; }
-
 .card-desc {
   min-height: 3.35rem;
   margin: 0.9rem 0 1rem;
   color: var(--text-soft);
   white-space: pre-line;
   line-height: 1.65;
+}
+
+.site-visit-link {
+  width: fit-content;
+  min-height: 38px;
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.72rem;
+  font-size: 0.72rem;
 }
 
 .heat-meter {
@@ -848,14 +833,11 @@ li.card:focus-within::before { transform: scaleX(1); }
   width: 2rem;
   height: 2rem;
   flex: 0 0 auto;
-  display: inline-grid;
-  place-items: center;
-  color: #fff;
+  display: block;
   background: var(--ink);
   border: 1px solid var(--ink);
   border-radius: 50%;
-  font-size: 0.74rem;
-  font-weight: 800;
+  object-fit: cover;
 }
 
 .done { color: var(--success); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; }
@@ -1004,6 +986,83 @@ li.card:focus-within::before { transform: scaleX(1); }
 
 .form-actions .hint { max-width: 18rem; line-height: 1.5; }
 
+.profile-card {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.profile-card__current {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2rem);
+}
+
+.profile-avatar {
+  width: clamp(6.5rem, 18vw, 10rem);
+  height: clamp(6.5rem, 18vw, 10rem);
+  flex: 0 0 auto;
+  display: block;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 5px 5px 0 var(--signal);
+  object-fit: cover;
+}
+
+.profile-card__current h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 400;
+}
+
+.profile-github-link {
+  color: var(--text-soft);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-github-link:hover { color: var(--signal-deep); }
+
+.profile-upload {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ink);
+}
+
+.profile-upload label { display: block; font-weight: 750; }
+
+.profile-upload input[type="file"] {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.55rem;
+  color: var(--text-soft);
+  background: var(--paper-strong);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.profile-upload input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-right: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 2px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-upload input[type="file"]:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.profile-upload .form-actions { margin-top: 1rem; }
+.profile-reset { margin-top: 0.85rem; text-align: right; }
+
 .fuel-card {
   position: sticky;
   top: 104px;
@@ -1040,8 +1099,6 @@ li.card:focus-within::before { transform: scaleX(1); }
 .mission-source { margin-bottom: 1.5rem; }
 .mission-source .card-desc { min-height: 0; }
 .visit-form { display: inline-flex; margin: 0; }
-
-.review-requirement { margin: 0 0 1.4rem; color: var(--text-muted); font-size: 0.8rem; line-height: 1.6; }
 
 .question-card {
   position: relative;
@@ -1484,7 +1541,6 @@ li.card:focus-within::before { transform: scaleX(1); }
   .cards { grid-template-columns: 1fr; }
   .footer-inner { grid-template-columns: 1fr; gap: 0.7rem; padding: 2.2rem 0; text-align: center; }
   .footer-inner > p:nth-child(2) { text-align: center; }
-  .footer-badge { padding: 0.7rem 0 0; border-top: 1px solid #5e6068; border-left: 0; }
   .form-layout { grid-template-columns: 1fr; }
   .fuel-card { position: static; order: -1; }
   .reputation-card__body { grid-template-columns: 1fr; gap: 1rem; }
@@ -1495,7 +1551,7 @@ li.card:focus-within::before { transform: scaleX(1); }
   .logo-mark { width: 2.55rem; height: 2.55rem; }
   .site-header nav { gap: 0.15rem; }
   .nav-link { min-width: 0; padding-inline: 0.42rem; font-size: 0.72rem; }
-  .account-trigger { padding-inline: 0.5rem; font-size: 0.72rem; }
+  .account-trigger { padding-inline: 0.45rem; }
   .account-panel { width: min(300px, calc(100vw - 1.25rem)); }
   .btn--header { width: 100%; }
   .container { width: calc(100% - 1.25rem); padding-top: 2.5rem; }
@@ -1516,6 +1572,9 @@ li.card:focus-within::before { transform: scaleX(1); }
   .form-panel { padding: 1rem; }
   .form-actions { align-items: stretch; flex-direction: column; }
   .form-actions .btn { width: 100%; }
+  .profile-card__current { align-items: flex-start; flex-direction: column; }
+  .profile-upload .form-actions { align-items: stretch; }
+  .profile-reset .btn { width: 100%; }
   .submission-lifecycle { align-items: stretch; flex-direction: column; }
   .submission-lifecycle .btn { width: 100%; }
   .score-options { gap: 0.3rem; }

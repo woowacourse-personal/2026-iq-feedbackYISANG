@@ -2,7 +2,6 @@ import pytest
 import re
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
 from uuid import UUID
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -121,16 +120,22 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     new_page = client.get("/submissions/new")
     assert "보유 날개" in new_page.text
     assert 'aria-label="날개 잔액 3개"' in new_page.text
-    assert '<summary class="account-trigger">' in new_page.text
-    assert "GitHub 계정" in new_page.text
+    assert '<summary class="account-trigger" aria-label="계정 메뉴">' in new_page.text
+    assert "GitHub 계정" not in new_page.text
+    assert ">마이<" not in new_page.text
     assert f"@{user.github_username}" in new_page.text
+    assert f'href="https://github.com/{user.github_username}"' in new_page.text
+    assert 'target="_blank" rel="noopener noreferrer" hx-boost="false"' in new_page.text
+    assert f'src="/users/{user.id}/avatar?v=0"' in new_page.text
     assert '<a class="account-action" href="/me"' in new_page.text
+    assert '<a class="account-action" href="/me/profile"' in new_page.text
     assert 'class="account-logout" method="post" action="/auth/logout"' in new_page.text
     assert 'aria-label="피드백 요청하기, 날개 3개 사용"' in new_page.text
     assert 'class="wing-mark"' in new_page.text
     assert '<span class="wing-mark" aria-hidden="true"><i></i></span>' in new_page.text
     assert "WINGS" not in new_page.text
     assert "VIBES" not in new_page.text
+    assert "링크와 짧은 맥락을 남기면, 서비스를 직접 써본" not in new_page.text
     csrf_token = _csrf_token(new_page.text)
 
     res = client.post(
@@ -206,6 +211,8 @@ def test_결과_페이지_인사이트_렌더링(client, login, make_user, db):
     assert "4.5" in res.text
     assert "지불 의향" in res.text
     assert "월 3,000원까지는 낼 수 있어요" in res.text
+    assert "사이트 방문하기" in res.text
+    assert f'>{submission.url}<' not in res.text
 
 
 def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_user, db):
@@ -217,6 +224,10 @@ def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_use
     assert 'aria-label="응답 보내기, 보상 날개 1개"' in form_page.text
     assert 'class="wing-mark"' in form_page.text
     assert "WING" not in form_page.text
+    assert "사이트 방문하기" in form_page.text
+    assert submission.url not in form_page.text
+    assert "서비스를 최소 45초" not in form_page.text
+    assert "정답을 찾는 설문" not in form_page.text
     csrf_token = _csrf_token(form_page.text)
     attempt_id = _attempt_id(form_page.text)
     respond_parser = _VisitFlowParser()
@@ -236,17 +247,20 @@ def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_use
     assert visit.request.url.path == f"/submissions/{submission.id}/visit"
     assert "location" not in visit.headers
     assert "form-action 'self'" in visit.headers["content-security-policy"]
+    assert visit.headers["referrer-policy"] == "no-referrer"
+    assert "먼저 써보고" not in visit.text
+    assert "45초" not in visit.text
+    assert f'http-equiv="refresh" content="0; url={submission.url}"' in visit.text
 
     visit_parser = _VisitFlowParser()
     visit_parser.feed(visit.text)
     assert visit_parser.visit_link is not None
     assert visit_parser.visit_link["href"] == submission.url
-    assert visit_parser.visit_link["target"] == "_self"
     assert set((visit_parser.visit_link["rel"] or "").split()) == {
         "noopener",
         "noreferrer",
     }
-    assert all(not urlsplit(action).netloc for action in visit_parser.form_actions)
+    assert visit_parser.form_actions == []
 
     attempt = db.get(ReviewAttempt, UUID(attempt_id))
     assert attempt is not None
@@ -300,6 +314,8 @@ def test_게시판_응답_가능만_필터는_본인_요청_제외(client, login
     assert res.status_code == 200
     assert "남이 올린 요청" in res.text
     assert "내가 올린 요청" not in res.text
+    assert "사이트 방문하기" in res.text
+    assert ">https://example.com<" not in res.text
 
 
 def test_404는_HTML_에러_페이지(client):

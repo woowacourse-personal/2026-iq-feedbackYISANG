@@ -18,7 +18,7 @@
           · {{ responses | length }}/{{ submission.responses_needed }}
         </span>
       </div>
-      <a class="card-url" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer">{{ submission.url }} <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></a>
+      <a class="btn btn-ghost site-visit-link" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer" hx-boost="false">사이트 방문하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></a>
       {% if submission.status.value in ["pending", "collecting"] %}
       <div class="submission-lifecycle">
         <p>응답 기한 {{ submission.expires_at.strftime("%Y.%m.%d %H:%M") }} · 미사용 응답 슬롯은 만료 또는 취소 시 자동 환불됩니다.</p>

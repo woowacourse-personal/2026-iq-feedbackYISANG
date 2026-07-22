@@ -1,19 +1,13 @@
-{% extends "base.html" %}
-
-{% block title %}서비스 열기 — FEEDBACK YISANG{% endblock %}
-
-{% block content %}
-<div class="page-shell">
-  <header class="page-heading">
-    <h1>먼저 써보고,<br><span>그다음 적습니다.</span></h1>
-    <p class="page-lead">방문 시작 시각을 기록했습니다. 아래 버튼으로 서비스를 열고 최소 45초 동안 실제 화면과 기능을 확인해주세요.</p>
-  </header>
-
-  <article class="card mission-source">
-    <div class="card-top"><h2 class="card-title">{{ submission.title }}</h2></div>
-    <span class="card-url">{{ submission.url }}</span>
-    <p class="card-desc">외부 서비스는 이 새 탭에서 열립니다. 확인을 마치면 원래 FEEDBACK YISANG 탭으로 돌아가 응답을 완성하세요.</p>
-    <a id="visit-target" class="btn btn-lg" href="{{ submission.url }}" target="_self" rel="noopener noreferrer">서비스로 이동하기 <span aria-hidden="true">↗</span></a>
-  </article>
-</div>
-{% endblock %}
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="refresh" content="0; url={{ submission.url }}">
+  <meta name="robots" content="noindex">
+  <title>사이트로 이동 중</title>
+</head>
+<body>
+  <p>사이트로 이동 중입니다. 자동으로 열리지 않으면 <a id="visit-target" href="{{ submission.url }}" rel="noopener noreferrer">사이트 방문하기</a>를 눌러주세요.</p>
+</body>
+</html>

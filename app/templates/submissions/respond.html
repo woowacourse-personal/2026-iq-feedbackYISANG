@@ -6,21 +6,17 @@
 <div class="page-shell">
   <header class="page-heading">
     <h1>처음 마주한 순간을,<br><span>문장으로 남겨주세요.</span></h1>
-    <p class="page-lead">정답을 찾는 설문이 아닙니다. 무엇을 이해했고 어디에서 멈칫했는지, 직접 본 장면을 근거로 적어주세요.</p>
   </header>
 
   <article class="card mission-source">
     <div class="card-top"><h2 class="card-title">{{ submission.title }}</h2></div>
-    <span class="card-url">{{ submission.url }}</span>
     <p class="card-desc">{{ submission.description }}</p>
     <form method="post" action="/submissions/{{ submission.id }}/visit" target="_blank" rel="noopener" hx-boost="false" class="visit-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
-      <button class="btn btn-ghost" type="submit">서비스 열고 테스트하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></button>
+      <button class="btn btn-ghost" type="submit">사이트 방문하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></button>
     </form>
   </article>
-
-  <p class="review-requirement">서비스를 최소 45초 확인한 뒤 응답해주세요.</p>
 
   {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
 

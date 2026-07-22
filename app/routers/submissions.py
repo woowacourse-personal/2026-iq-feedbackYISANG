@@ -139,7 +139,7 @@ def visit_submission_target(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    """방문을 기록하고 외부 이동 전 same-origin 확인 화면을 렌더링한다."""
+    """방문을 기록한 뒤 same-origin 자동 전환 문서로 외부 서비스를 연다."""
     submission = _get_submission_or_404(db, submission_id)
     blocked = submission_service.why_cannot_respond(
         db, submission=submission, responder=user
@@ -161,13 +161,15 @@ def visit_submission_target(
             f"/submissions/{submission.id}/respond", status_code=303
         )
     db.commit()
-    # CSP form-action 'self'를 유지하면서 외부 303의 브라우저별 차이를 피한다.
-    # respond.html의 target=_blank로 열린 이 탭에서 사용자가 명시적으로 이동한다.
-    return templates.TemplateResponse(
+    # CSP form-action 'self'를 유지하면서 외부 POST 리다이렉트의 브라우저별
+    # 차이를 피한다. target=_blank 탭은 개입 없이 등록 URL로 즉시 전환된다.
+    response = templates.TemplateResponse(
         request,
         "submissions/visit.html",
         {"user": user, "submission": submission},
     )
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
 
 
 @router.post("/{submission_id}/respond")

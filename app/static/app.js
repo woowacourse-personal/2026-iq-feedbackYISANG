@@ -35,7 +35,7 @@ document.addEventListener("htmx:afterSettle", (event) => {
   });
 });
 
-// 마이 메뉴는 기본 details 동작을 유지하면서 바깥 클릭과 Esc도 지원한다.
+// 계정 메뉴는 기본 details 동작을 유지하면서 바깥 클릭과 Esc도 지원한다.
 document.addEventListener("click", (event) => {
   const menu = document.querySelector(".account-menu[open]");
   if (menu && !menu.contains(event.target)) {
@@ -63,6 +63,7 @@ const revealSelector = [
   "#board > .empty",
   ".page-heading",
   ".mission-source",
+  ".profile-card",
   ".form-layout",
   ".result-grid",
   ".response-list",
