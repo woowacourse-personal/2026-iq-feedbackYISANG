@@ -1,5 +1,6 @@
 import re
 import struct
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -24,6 +25,7 @@ def test_index_returns_200():
     assert 'href="/static/favicon-yisang.png?' in res.text
     assert 'src="/static/logo-yisang.png?' in res.text
     assert "og-feedback-yisang.png" in res.text
+    assert '<meta name="theme-color" content="#f3f2ee">' in res.text
     versions = re.findall(
         r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang\.png)\?v=(\d+)",
         res.text,
@@ -47,3 +49,17 @@ def test_index_returns_200():
     assert len(social_card.content) > 100_000
     assert social_card.content.startswith(b"\x89PNG\r\n\x1a\n")
     assert struct.unpack(">II", social_card.content[16:24]) == (1200, 630)
+
+
+def test_시각_시스템은_흑백과_빨강_포인트_및_모션_감소를_지원한다():
+    css = Path("app/static/style.css").read_text()
+    javascript = Path("app/static/app.js").read_text()
+
+    assert "--signal: #d2261f" in css
+    assert "--ink: #0c0c0c" in css
+    assert "@media (prefers-reduced-motion: reduce)" in css
+    assert "IntersectionObserver" in javascript
+    assert "prefers-reduced-motion: reduce" in javascript
+
+    for legacy_blue in ("#3155d9", "#2542b2", "#e1e6fa", "#8da0e8"):
+        assert legacy_blue not in css.lower()
