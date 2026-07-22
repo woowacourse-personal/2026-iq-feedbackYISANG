@@ -19,6 +19,24 @@ def client(db):
     app.dependency_overrides.clear()
 
 
+def test_GitHub_로그인은_배포환경에_설정된_콜백_URL을_그대로_사용한다(
+    client, monkeypatch
+):
+    callback_url = (
+        "https://vibecheck-production-da09.up.railway.app/auth/github/callback"
+    )
+    monkeypatch.setattr(settings, "github_client_id", "test-client")
+    monkeypatch.setattr(settings, "github_oauth_redirect_uri", callback_url)
+
+    response = client.get("/auth/github/login", follow_redirects=False)
+    query = parse_qs(urlsplit(response.headers["location"]).query)
+
+    assert response.status_code == 307
+    assert query["client_id"] == ["test-client"]
+    assert query["redirect_uri"] == [callback_url]
+    assert query["scope"] == ["read:user"]
+
+
 def test_GitHub_토큰_교환_실패는_민감정보_없이_처리한다(
     client, monkeypatch, caplog
 ):
