@@ -29,10 +29,10 @@ def test_index_returns_200():
     assert 'aria-label="FEEDBACK YISANG · 피드백 이상 홈"' in res.text
     assert 'href="/static/favicon-yisang.png?' in res.text
     assert 'src="/static/logo-yisang.png?' in res.text
-    assert "og-feedback-yisang.png" in res.text
+    assert "og-feedback-yisang-v2.png" in res.text
     assert '<meta name="theme-color" content="#f7f7f5">' in res.text
     versions = re.findall(
-        r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang\.png)\?v=(\d+)",
+        r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang-v2\.png)\?v=(\d+)",
         res.text,
     )
     assert versions and all(version != "0" for version in versions)
@@ -48,12 +48,12 @@ def test_index_returns_200():
     assert logo.headers["content-type"] == "image/png"
     assert struct.unpack(">II", logo.content[16:24]) == (512, 512)
 
-    social_card = client.get("/static/og-feedback-yisang.png")
+    social_card = client.get("/static/og-feedback-yisang-v2.png")
     assert social_card.status_code == 200
     assert social_card.headers["content-type"] == "image/png"
     assert len(social_card.content) > 100_000
     assert social_card.content.startswith(b"\x89PNG\r\n\x1a\n")
-    assert struct.unpack(">II", social_card.content[16:24]) == (1200, 630)
+    assert struct.unpack(">II", social_card.content[16:24]) == (1731, 909)
 
 
 def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원한다():

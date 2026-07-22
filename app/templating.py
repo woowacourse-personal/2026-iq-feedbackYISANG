@@ -13,7 +13,7 @@ _STATIC_PATHS = (
     Path(__file__).parent / "static" / "app.js",
     Path(__file__).parent / "static" / "favicon-yisang.png",
     Path(__file__).parent / "static" / "logo-yisang.png",
-    Path(__file__).parent / "static" / "og-feedback-yisang.png",
+    Path(__file__).parent / "static" / "og-feedback-yisang-v2.png",
 )
 
 
