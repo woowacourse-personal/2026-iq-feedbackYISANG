@@ -88,6 +88,8 @@ def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원
     assert "prefers-reduced-motion: reduce" in javascript
     assert ".home-hero__inner" in css
     assert ".home-hero__art-image" in css
+    assert "align-self: stretch" in css
+    assert "border-radius: 30px" in css
     assert ".home-showcase" not in css
     assert "min-height: clamp(580px" in css
     assert "grid-template-columns: repeat(3" in css
