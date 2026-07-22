@@ -3,6 +3,7 @@
 import hashlib
 import ipaddress
 import re
+import socket
 import unicodedata
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
@@ -12,7 +13,13 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Response, Submission, SubmissionStatus, User, VibesReason
-from app.services import expiration, reputation, review_attempts, vibes
+from app.services import (
+    expiration,
+    reputation,
+    review_attempts,
+    submission_previews,
+    vibes,
+)
 
 MIN_ANSWER_1_LENGTH = 30
 MIN_ANSWER_2_REASON_LENGTH = 20
@@ -103,6 +110,8 @@ def _validate_public_https_url(url: str) -> None:
 
     if parsed.scheme.lower() != "https":
         raise SubmissionError("안전한 서비스 확인을 위해 HTTPS URL만 등록할 수 있습니다.")
+    if parsed.port not in (None, 443):
+        raise SubmissionError("표준 HTTPS 포트(443)를 사용하는 URL만 등록할 수 있습니다.")
     if parsed.username is not None or parsed.password is not None:
         raise SubmissionError("사용자 정보가 포함된 URL은 등록할 수 없습니다.")
     if not hostname:
@@ -120,9 +129,16 @@ def _validate_public_https_url(url: str) -> None:
     try:
         ip = ipaddress.ip_address(hostname)
     except ValueError:
-        # 일부 URL 해석기가 단일 10진수를 IPv4로 취급하므로 함께 차단한다.
-        if hostname.isascii() and hostname.isdigit():
-            raise SubmissionError("IP 주소 형태의 호스트는 등록할 수 없습니다.")
+        # OS resolver는 127.1, 0x7f000001 같은 비표준 표기를 사설 IPv4로
+        # 해석할 수 있다. 브라우저와 캡처 제공자에 넘기기 전에 모두 거부한다.
+        try:
+            socket.inet_aton(hostname)
+        except OSError:
+            pass
+        else:
+            raise SubmissionError("표준 형식이 아닌 IP 주소는 등록할 수 없습니다.")
+        if "." not in hostname:
+            raise SubmissionError("공개 도메인이 있는 HTTPS URL을 입력해주세요.")
     else:
         if not ip.is_global:
             raise SubmissionError("공개 인터넷 IP 주소만 등록할 수 있습니다.")
@@ -166,6 +182,7 @@ def create_submission(
     if existing is not None:
         if existing.requester_id != requester.id:
             raise SubmissionError("잘못된 요청 식별자입니다. 폼을 새로고침해주세요.")
+        submission_previews.ensure_preview_row(db, submission=existing)
         db.commit()
         return existing
 
@@ -202,6 +219,7 @@ def create_submission(
     )
     db.add(submission)
     db.flush()
+    submission_previews.ensure_preview_row(db, submission=submission)
     vibes.apply_delta(
         db,
         user_id=requester.id,

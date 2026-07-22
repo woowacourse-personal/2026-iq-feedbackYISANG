@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     railway_git_commit_sha: str = ""
     # 먼저 평가/점수만 수집하는 shadow mode로 배포한다. 데이터 검토 후 활성화한다.
     reputation_enforcement_enabled: bool = False
+    # 테스트/비상 운영에서는 캡처만 끌 수 있다. 요청 등록과 기존 이미지는 유지된다.
+    site_preview_capture_enabled: bool = True
 
     @property
     def is_production(self) -> bool:

@@ -41,3 +41,15 @@ def test_커스텀_Allowed_Hosts와_무관하게_Railway_필수_호스트를_허
         "healthcheck.railway.app",
         "*.up.railway.app",
     ]
+
+
+def test_사이트_미리보기_캡처는_운영에서_켜고_필요하면_끌_수_있다(monkeypatch):
+    monkeypatch.delenv("SITE_PREVIEW_CAPTURE_ENABLED", raising=False)
+    assert Settings(_env_file=None).site_preview_capture_enabled is True
+    assert (
+        Settings(
+            _env_file=None,
+            site_preview_capture_enabled="false",
+        ).site_preview_capture_enabled
+        is False
+    )

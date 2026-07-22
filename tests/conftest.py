@@ -13,6 +13,7 @@ TEST_DATABASE_ADMIN_URL = os.environ.get(
     "postgresql://vibecheck:vibecheck@localhost:5433/vibecheck",
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ.setdefault("SITE_PREVIEW_CAPTURE_ENABLED", "false")
 
 import psycopg
 import pytest

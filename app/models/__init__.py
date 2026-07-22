@@ -10,6 +10,7 @@ from app.models.response_quality_rating import (
 )
 from app.models.review_attempt import ReviewAttempt
 from app.models.submission import Submission, SubmissionStatus
+from app.models.submission_preview import SubmissionPreview
 from app.models.user import User
 from app.models.vibes_ledger import VibesLedger, VibesReason
 
@@ -25,6 +26,7 @@ __all__ = [
     "ResponseQualityRating",
     "ReviewAttempt",
     "Submission",
+    "SubmissionPreview",
     "SubmissionStatus",
     "User",
     "VibesLedger",

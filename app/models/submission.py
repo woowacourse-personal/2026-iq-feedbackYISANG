@@ -21,6 +21,7 @@ from app.database import Base
 
 if TYPE_CHECKING:
     from app.models.response import Response
+    from app.models.submission_preview import SubmissionPreview
     from app.models.user import User
 
 
@@ -78,3 +79,9 @@ class Submission(Base):
 
     requester: Mapped["User"] = relationship(back_populates="submissions")
     responses: Mapped[list["Response"]] = relationship(back_populates="submission")
+    preview: Mapped["SubmissionPreview | None"] = relationship(
+        back_populates="submission",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        uselist=False,
+    )

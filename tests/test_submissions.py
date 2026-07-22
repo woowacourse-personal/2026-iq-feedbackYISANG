@@ -2,7 +2,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Submission, SubmissionStatus, VibesLedger, VibesReason
+from app.models import (
+    Submission,
+    SubmissionPreview,
+    SubmissionStatus,
+    VibesLedger,
+    VibesReason,
+)
 from app.services import submissions as submission_service
 from app.services.submissions import SubmissionError
 from app.services.vibes import InsufficientVibesError
@@ -21,6 +27,9 @@ def test_요청_등록_시_날개_3개_차감(db, make_user):
 
     assert submission.status == SubmissionStatus.pending
     assert submission.responses_needed == 3
+    preview = db.get(SubmissionPreview, submission.id)
+    assert preview is not None
+    assert preview.status == "pending"
     db.refresh(user)
     assert user.vibes_balance == 0
     cost_entry = db.scalar(
@@ -77,8 +86,12 @@ def test_잘못된_URL_거부(db, make_user):
         "https://127.0.0.1/admin",
         "https://10.0.0.1",
         "https://[::1]/",
+        "https://127.1/admin",
+        "https://0x7f000001/admin",
+        "https://Postgres/admin",
         "https://user:password@example.com",
         "https://service.internal",
+        "https://example.com:8443",
         "https://example.com:99999",
         "https://example.com/line\nbreak",
     ],

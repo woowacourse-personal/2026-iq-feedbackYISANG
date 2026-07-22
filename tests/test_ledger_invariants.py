@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Submission, VibesLedger, VibesReason
+from app.models import Submission, SubmissionPreview, VibesLedger, VibesReason
 from app.services import submissions as submission_service
 from app.services import vibes
 
@@ -27,6 +27,7 @@ def test_같은_request_key_이중_요청은_한_번만_생성하고_차감(db, 
     assert first.id == second.id
     assert requester.vibes_balance == 0
     assert db.scalar(select(func.count()).select_from(Submission)) == 1
+    assert db.scalar(select(func.count()).select_from(SubmissionPreview)) == 1
     assert db.scalar(
         select(func.count())
         .select_from(VibesLedger)
