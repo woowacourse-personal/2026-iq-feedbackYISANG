@@ -1,4 +1,5 @@
 import logging
+import mimetypes
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, Request, Response
@@ -22,6 +23,10 @@ from app.routers import auth, health, pages, previews, profile, submissions
 from app.security import require_csrf
 from app.services.profile_images import MAX_PROFILE_IMAGE_REQUEST_BYTES
 from app.templating import templates
+
+# python:slim 이미지는 운영체제 MIME 목록이 최소화되어 WebP를
+# application/octet-stream으로 보낼 수 있으므로 정적 파일 타입을 명시한다.
+mimetypes.add_type("image/webp", ".webp")
 
 if settings.session_secret in ("dev-secret-change-me", "change-me"):
     if settings.is_deployed:

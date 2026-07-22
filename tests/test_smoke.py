@@ -1,3 +1,4 @@
+import mimetypes
 import re
 import struct
 from io import BytesIO
@@ -69,6 +70,7 @@ def test_index_returns_200():
     with Image.open(BytesIO(hero_art.content)) as image:
         assert image.format == "WEBP"
         assert image.size == (1200, 630)
+    assert mimetypes.guess_type("hero-feedback-yisang.webp")[0] == "image/webp"
 
 
 def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원한다():
