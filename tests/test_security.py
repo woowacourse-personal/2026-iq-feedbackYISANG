@@ -58,6 +58,11 @@ def test_보안헤더와_요청_ID가_응답에_포함된다(client):
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-frame-options"] == "DENY"
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+    assert (
+        "img-src 'self' https://avatars.githubusercontent.com"
+        in response.headers["content-security-policy"]
+    )
+    assert "img-src 'self' data:" not in response.headers["content-security-policy"]
 
 
 def test_허용하지_않은_Host는_거부한다():

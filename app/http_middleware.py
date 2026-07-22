@@ -4,6 +4,7 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
+from collections.abc import Mapping
 
 from fastapi import Request, Response
 from fastapi.responses import PlainTextResponse
@@ -22,18 +23,25 @@ class _RequestBodyTooLarge(Exception):
 class RequestBodyLimitMiddleware:
     """Content-Length 유무와 무관하게 수신 본문 크기를 제한한다."""
 
-    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        max_bytes: int,
+        max_bytes_by_path: Mapping[str, int] | None = None,
+    ) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.max_bytes_by_path = dict(max_bytes_by_path or {})
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
 
+        max_bytes = self.max_bytes_by_path.get(scope.get("path", ""), self.max_bytes)
         headers = dict(scope.get("headers", []))
         content_length = headers.get(b"content-length", b"")
-        if content_length.isdigit() and int(content_length) > self.max_bytes:
+        if content_length.isdigit() and int(content_length) > max_bytes:
             await PlainTextResponse("요청 본문이 너무 큽니다.", status_code=413)(
                 scope, receive, send
             )
@@ -47,7 +55,7 @@ class RequestBodyLimitMiddleware:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > max_bytes:
                     raise _RequestBodyTooLarge
             return message
 
@@ -99,7 +107,7 @@ def apply_security_headers(response: Response, *, request_id: str) -> Response:
         "script-src 'self' https://unpkg.com; "
         "style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; "
-        "img-src 'self' data:; "
+        "img-src 'self' https://avatars.githubusercontent.com; "
         "connect-src 'self'; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
     )

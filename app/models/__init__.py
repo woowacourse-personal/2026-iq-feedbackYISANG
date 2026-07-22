@@ -1,4 +1,5 @@
 from app.database import Base
+from app.models.profile_image import ProfileImage
 from app.models.reputation_event import ReputationEvent
 from app.models.reputation_profile import ReputationProfile, ReputationState
 from app.models.response import Response
@@ -16,6 +17,7 @@ __all__ = [
     "Base",
     "QualityRatingStatus",
     "QualityReason",
+    "ProfileImage",
     "ReputationEvent",
     "ReputationProfile",
     "ReputationState",

@@ -4,9 +4,11 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.config import settings
 from app.main import app
+from app.models import User
 from app.routers import auth
 
 
@@ -71,3 +73,45 @@ def test_GitHub_OAuth_state가_다르면_외부_요청_전에_거부한다(
 
     assert response.status_code == 400
     assert "잘못된 OAuth state" in response.text
+
+
+def test_GitHub_OAuth_프로필_사진_URL을_안전하게_저장한다(
+    client, monkeypatch, db
+):
+    monkeypatch.setattr(settings, "github_client_id", "test-client")
+    monkeypatch.setattr(settings, "github_client_secret", "test-secret")
+    real_client = httpx.Client
+
+    def github_handler(request: httpx.Request) -> httpx.Response:
+        if request.url == httpx.URL(auth.GITHUB_TOKEN_URL):
+            return httpx.Response(200, json={"access_token": "safe-token"})
+        if request.url == httpx.URL(auth.GITHUB_USER_API):
+            return httpx.Response(
+                200,
+                json={
+                    "id": 4242,
+                    "login": "yisang-maker",
+                    "email": None,
+                    "avatar_url": "https://avatars.githubusercontent.com/u/4242?v=4",
+                },
+            )
+        raise AssertionError(f"예상하지 못한 GitHub 요청: {request.url}")
+
+    def github_client(*args, **kwargs):
+        return real_client(transport=httpx.MockTransport(github_handler))
+
+    monkeypatch.setattr(auth.httpx, "Client", github_client)
+    login_response = client.get("/auth/github/login", follow_redirects=False)
+    state = parse_qs(urlsplit(login_response.headers["location"]).query)["state"][0]
+
+    callback = client.get(
+        "/auth/github/callback",
+        params={"code": "valid-code", "state": state},
+        follow_redirects=False,
+    )
+
+    assert callback.status_code == 307
+    db.expire_all()
+    user = db.scalar(select(User).where(User.github_id == 4242))
+    assert user is not None
+    assert user.github_avatar_url == "https://avatars.githubusercontent.com/u/4242?v=4"

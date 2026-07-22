@@ -18,8 +18,9 @@ from app.http_middleware import (
     secure_access_log,
 )
 from app.models import User
-from app.routers import auth, health, pages, submissions
+from app.routers import auth, health, pages, profile, submissions
 from app.security import require_csrf
+from app.services.profile_images import MAX_PROFILE_IMAGE_REQUEST_BYTES
 from app.templating import templates
 
 if settings.session_secret in ("dev-secret-change-me", "change-me"):
@@ -75,12 +76,16 @@ app.add_middleware(
 app.add_middleware(
     RequestBodyLimitMiddleware,
     max_bytes=settings.max_request_body_bytes,
+    max_bytes_by_path={
+        "/me/profile/avatar": MAX_PROFILE_IMAGE_REQUEST_BYTES,
+    },
 )
 app.middleware("http")(secure_access_log)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(profile.router)
 app.include_router(pages.router)
 app.include_router(submissions.router)
 

@@ -12,6 +12,7 @@ from app.config import settings
 from app.database import get_db
 from app.flash import flash
 from app.models import User
+from app.services.profile_images import normalize_github_avatar_url
 from app.services import vibes
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -142,6 +143,7 @@ def github_callback(
     github_id = gh_user.get("id")
     github_username = gh_user.get("login")
     github_email = gh_user.get("email")
+    github_avatar_url = normalize_github_avatar_url(gh_user.get("avatar_url"))
     if not isinstance(github_email, str):
         github_email = None
     if not isinstance(github_id, int) or not isinstance(github_username, str):
@@ -154,6 +156,7 @@ def github_callback(
         user = User(
             github_id=github_id,
             github_username=github_username,
+            github_avatar_url=github_avatar_url,
             email=github_email,
         )
         db.add(user)
@@ -162,6 +165,12 @@ def github_callback(
     else:
         # 유저명이 바뀌었을 수 있으므로 로그인 시 최신화한다.
         user.github_username = github_username
+        if (
+            github_avatar_url is not None
+            and github_avatar_url != user.github_avatar_url
+        ):
+            user.github_avatar_url = github_avatar_url
+            user.avatar_version += 1
     db.commit()
 
     request.session["user_id"] = user.id

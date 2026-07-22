@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}프로필 사진 — FEEDBACK YISANG{% endblock %}
+
+{% block content %}
+<div class="page-shell profile-page">
+  <header class="page-heading">
+    <h1>나를 보여주는<br><span>한 장을 고릅니다.</span></h1>
+  </header>
+
+  {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card profile-card" aria-labelledby="profile-photo-title">
+    <div class="profile-card__current">
+      <img class="profile-avatar" src="{{ avatar_url(user) }}" alt="{{ user.github_username }}의 현재 프로필 사진" width="160" height="160" referrerpolicy="no-referrer">
+      <div>
+        <h2 id="profile-photo-title">프로필 사진</h2>
+        <a class="profile-github-link" href="{{ github_profile_url(user) }}" target="_blank" rel="noopener noreferrer" hx-boost="false">@{{ user.github_username }} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <form class="profile-upload" method="post" action="/me/profile/avatar" enctype="multipart/form-data" hx-boost="false" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="profile-avatar-input">
+        <span class="field-label"><span>새 사진</span><span class="field-number">PNG · JPEG · WEBP</span></span>
+        <input id="profile-avatar-input" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required>
+      </label>
+      <div class="form-actions">
+        <span class="hint">정사각형으로 다듬어 저장합니다 · 최대 2MB</span>
+        <button class="btn" type="submit">사진 바꾸기</button>
+      </div>
+    </form>
+
+    {% if has_custom_image %}
+    <form method="post" action="/me/profile/avatar/reset" class="profile-reset" hx-disabled-elt="find button">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-ghost" type="submit">GitHub 사진으로 되돌리기</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

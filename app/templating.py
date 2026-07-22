@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
@@ -39,3 +40,18 @@ def _common_context(request: Request) -> dict:
 templates = Jinja2Templates(
     directory="app/templates", context_processors=[_common_context]
 )
+
+
+def _avatar_url(user: object) -> str:
+    user_id = int(getattr(user, "id"))
+    version = int(getattr(user, "avatar_version", 0))
+    return f"/users/{user_id}/avatar?v={version}"
+
+
+def _github_profile_url(user: object) -> str:
+    username = quote(str(getattr(user, "github_username")), safe="")
+    return f"https://github.com/{username}"
+
+
+templates.env.globals["avatar_url"] = _avatar_url
+templates.env.globals["github_profile_url"] = _github_profile_url
