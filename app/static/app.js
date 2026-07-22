@@ -56,7 +56,7 @@ document.addEventListener("keydown", (event) => {
 // 첫 제품 소개와 갱신된 카드 목록에만 짧은 등장 모션을 적용한다.
 const revealSelector = [
   ".home-hero__copy",
-  ".home-showcase",
+  ".home-hero__art",
   "#board > .cards",
   "#board > .empty",
 ].join(",");

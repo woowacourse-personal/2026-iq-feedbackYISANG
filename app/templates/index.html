@@ -8,7 +8,7 @@
     <div class="home-hero__copy">
       <p class="home-kicker">낯선 시선이 필요한 순간</p>
       <h1 id="home-title">만든 서비스를<br>낯선 시선에 건네보세요.</h1>
-      <p class="home-description">의식의 흐름으로 만든 서비스도 괜찮아요. 서로 직접 써보고, 다음 수정을 위한 문장을 나눕니다.</p>
+      <p class="home-description">의식의 흐름으로 만든 서비스도 괜찮아요. 서로 직접 써보고,<br>다음 수정을 위한 문장을 나눕니다.</p>
       <div class="home-actions">
         {% if user %}
           <a class="btn btn-lg" href="/submissions/new">피드백 요청하기 <span aria-hidden="true">→</span></a>
@@ -19,30 +19,16 @@
         {% endif %}
       </div>
       <dl class="home-facts" aria-label="이용 방식">
-        <div><dt>한 요청에</dt><dd>첫인상 3개</dd></div>
+        <div><dt>요청할 때</dt><dd><span class="wing-token" role="img" aria-label="요청 비용 날개 3개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">−3</b></span></dd></div>
         <div><dt>응답할 때마다</dt><dd><span class="wing-token" role="img" aria-label="보상 날개 1개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">+1</b></span></dd></div>
       </dl>
     </div>
-    <div class="home-showcase" aria-hidden="true">
-      {% if boards %}
-        {% for item in boards[:3] %}
-          {% set hero_preview_url = submission_preview_url(item.submission) %}
-          <article class="home-showcase__card home-showcase__card--{{ loop.index }}">
-            <div class="home-showcase__media">
-              {% if hero_preview_url %}
-                <img src="{{ hero_preview_url }}" alt="" width="1200" height="675" {% if loop.first %}loading="eager"{% else %}loading="lazy"{% endif %} decoding="async">
-              {% else %}
-                <span class="home-showcase__fallback">FEEDBACK<br><em>YISANG</em></span>
-              {% endif %}
-            </div>
-            <div class="home-showcase__meta"><strong>{{ item.submission.title }}</strong><span>{{ item.count }}/{{ item.submission.responses_needed }}</span></div>
-          </article>
-        {% endfor %}
-      {% else %}
-        <article class="home-showcase__card home-showcase__card--1 home-showcase__paper"><span>FEEDBACK YISANG</span><p>서비스가 올라오면<br>낯선 첫인상이 시작됩니다.</p></article>
-      {% endif %}
-      <p class="home-showcase__label">최근 올라온 서비스</p>
-    </div>
+    <figure class="home-hero__art" aria-hidden="true">
+      <picture>
+        <source srcset="/static/hero-feedback-yisang.webp?v={{ static_version }}" type="image/webp">
+        <img class="home-hero__art-image" src="/static/og-feedback-yisang-v2.png?v={{ static_version }}" alt="" width="1200" height="630" loading="eager" fetchpriority="high" decoding="async">
+      </picture>
+    </figure>
   </div>
 </section>
 

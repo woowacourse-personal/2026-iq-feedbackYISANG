@@ -14,6 +14,7 @@ _STATIC_PATHS = (
     Path(__file__).parent / "static" / "favicon-yisang.png",
     Path(__file__).parent / "static" / "logo-yisang.png",
     Path(__file__).parent / "static" / "og-feedback-yisang-v2.png",
+    Path(__file__).parent / "static" / "hero-feedback-yisang.webp",
 )
 
 
