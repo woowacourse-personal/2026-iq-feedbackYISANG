@@ -53,23 +53,12 @@ document.addEventListener("keydown", (event) => {
   menu.querySelector("summary")?.focus();
 });
 
-// 화면에 들어온 핵심 구간만 한 번 드러내고, HTMX로 바뀐 목록에도 다시 적용한다.
+// 첫 제품 소개와 갱신된 카드 목록에만 짧은 등장 모션을 적용한다.
 const revealSelector = [
-  ".hero-copy",
-  ".vibe-loop",
-  ".board-head",
-  ".board-controls",
+  ".home-hero__copy",
+  ".home-showcase",
   "#board > .cards",
   "#board > .empty",
-  ".page-heading",
-  ".mission-source",
-  ".profile-card",
-  ".form-layout",
-  ".result-grid",
-  ".response-list",
-  ".reputation-card",
-  ".dashboard-section",
-  ".error-page",
 ].join(",");
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,7 +95,7 @@ document.addEventListener("htmx:load", (event) => {
   synchronizeHeader();
 });
 
-// 스크롤이 시작되면 헤더의 높이와 그림자만 살짝 바꿔 현재 위치감을 준다.
+// 스크롤이 시작되면 헤더의 배경과 그림자만 살짝 바꿔 현재 위치감을 준다.
 let scrollFrame = 0;
 
 function synchronizeHeader() {

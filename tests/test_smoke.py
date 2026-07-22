@@ -13,15 +13,15 @@ def test_index_returns_200():
     assert res.status_code == 200
     assert "FEEDBACK YISANG" in res.text
     assert "피드백, 그 이상." in res.text
-    assert "만든 사람의<br>의도와," in res.text
-    assert "문장으로 남깁니다.<br>" in res.text
-    assert "피드백 3개로" in res.text
-    assert 'aria-label="가입 보너스 날개 3개"' in res.text
+    assert "만든 서비스를<br>낯선 시선에 건네보세요." in res.text
+    assert "의식의 흐름으로 만든 서비스도 괜찮아요." in res.text
+    assert "첫인상 3개" in res.text
+    assert 'aria-label="보상 날개 1개"' in res.text
     assert 'class="wing-mark"' in res.text
-    assert "날개 3개" in res.text
     assert "WINGS" not in res.text
     assert "Vibes" not in res.text
     assert "INTENT · IMPRESSION · REVISION" not in res.text
+    assert res.text.count("<h1") == 1
     assert (
         'content="의식의 흐름으로 만든 서비스를 서로 써보고, '
         '피드백을 품앗이하는 곳."' in res.text
@@ -30,7 +30,7 @@ def test_index_returns_200():
     assert 'href="/static/favicon-yisang.png?' in res.text
     assert 'src="/static/logo-yisang.png?' in res.text
     assert "og-feedback-yisang.png" in res.text
-    assert '<meta name="theme-color" content="#f3f2ee">' in res.text
+    assert '<meta name="theme-color" content="#f7f7f5">' in res.text
     versions = re.findall(
         r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang\.png)\?v=(\d+)",
         res.text,
@@ -56,18 +56,37 @@ def test_index_returns_200():
     assert struct.unpack(">II", social_card.content[16:24]) == (1200, 630)
 
 
-def test_시각_시스템은_흑백과_빨강_포인트_및_모션_감소를_지원한다():
+def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원한다():
     css = Path("app/static/style.css").read_text()
     javascript = Path("app/static/app.js").read_text()
 
-    assert "--signal: #d2261f" in css
-    assert "--ink: #0c0c0c" in css
+    assert "--signal: #46516c" in css
+    assert "--ink: #191a1d" in css
+    assert "--text-muted: #626a75" in css
+    assert "--control-border: #89929d" in css
+    assert "--red: #b4473e" in css
+    assert "--signal: #d2261f" not in css
     assert "@media (prefers-reduced-motion: reduce)" in css
     assert "IntersectionObserver" in javascript
     assert "prefers-reduced-motion: reduce" in javascript
+    assert ".home-hero__inner" in css
+    assert "min-height: clamp(580px" in css
+    assert "grid-template-columns: repeat(3" in css
+    assert "body::before { display: none; }" in css
+    assert ".service-preview__fallback::before { display: none; }" in css
     assert ".service-preview" in css
     assert "aspect-ratio: 16 / 9" in css
     assert "object-position: top center" in css
 
     for legacy_blue in ("#3155d9", "#2542b2", "#e1e6fa", "#8da0e8"):
         assert legacy_blue not in css.lower()
+
+
+def test_작업_페이지는_반복적인_분할색_제목을_쓰지_않는다():
+    template_names = ("me.html", "profile.html", "submissions/new.html", "submissions/respond.html", "submissions/result.html")
+
+    for template_name in template_names:
+        html = (Path("app/templates") / template_name).read_text()
+        assert '<header class="page-heading">' in html
+        assert "<br><span>" not in html
+        assert 'class="page-kicker"' in html

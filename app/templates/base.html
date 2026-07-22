@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FEEDBACK YISANG — 피드백, 그 이상.{% endblock %}</title>
   <meta name="description" content="의식의 흐름으로 만든 서비스를 서로 써보고, 피드백을 품앗이하는 곳.">
-  <meta name="theme-color" content="#f3f2ee">
+  <meta name="theme-color" content="#f7f7f5">
   <meta name="application-name" content="FEEDBACK YISANG">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FEEDBACK YISANG">
@@ -70,7 +70,7 @@
       </nav>
     </div>
   </header>
-  <main class="container" id="main-content" tabindex="-1">
+  <main class="{% block main_class %}container{% endblock %}" id="main-content" tabindex="-1">
     {% if flash %}
     <div class="flash flash--{{ flash.category }}" role="status">{{ flash.message }}</div>
     {% endif %}

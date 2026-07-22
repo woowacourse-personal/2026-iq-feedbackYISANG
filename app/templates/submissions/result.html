@@ -6,7 +6,8 @@
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <h1>도착한 첫인상에서<br><span>다음 문장을 찾습니다.</span></h1>
+    <p class="page-kicker">도착한 피드백</p>
+    <h1>첫인상에서 다음 수정의 단서를 찾습니다.</h1>
     <p class="page-lead">좋았다는 말보다 어디서 이해했고, 무엇에 끌렸으며, 어디에서 망설였는지를 읽어보세요.</p>
   </header>
 
@@ -14,7 +15,7 @@
     <section class="card result-summary">
       <a class="service-preview service-preview--wide" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="{{ submission.title }} 사이트 방문하기, 새 창에서 열림">
         {{ submission_preview_media(submission, poll=true) }}
-        <span class="service-preview__action">사이트 방문하기 <span aria-hidden="true">↗</span></span>
+        <span class="service-preview__action">사이트 보기 <span aria-hidden="true">↗</span></span>
       </a>
       <div class="card-top">
         <h2 class="card-title">{{ submission.title }}</h2>
@@ -135,7 +136,7 @@
               <textarea name="quality_comment" rows="3" placeholder="어떤 점이 유용했거나 부족했는지 근거를 남겨주세요."></textarea>
             </label>
           </div>
-          <button class="btn btn-ghost" type="submit">품질 평가 보내기 <span aria-hidden="true">↗</span></button>
+          <button class="btn btn-ghost" type="submit">품질 평가 보내기</button>
         </form>
         {% endif %}
       </section>

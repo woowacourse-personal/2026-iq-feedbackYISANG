@@ -5,7 +5,9 @@
 {% block content %}
 <div class="page-shell">
   <header class="page-heading">
-    <h1>다음 수정을 위한<br><span>첫인상을 받아보세요.</span></h1>
+    <p class="page-kicker">피드백 요청</p>
+    <h1>다음 수정을 위한 첫인상을 받아보세요.</h1>
+    <p class="page-lead">배포 링크와 짧은 설명만 있으면 됩니다.</p>
   </header>
 
   {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}
@@ -17,15 +19,15 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="request_key" value="{{ form.request_key }}">
         <label for="submission-url">
-          <span class="field-label"><span>배포 URL</span><span class="field-number">01</span></span>
+          <span class="field-label"><span>배포 URL</span><span class="field-number">필수</span></span>
           <input id="submission-url" type="url" name="url" placeholder="https://my-service.example.com" value="{{ form.url or '' }}" required>
         </label>
         <label for="submission-title">
-          <span class="field-label"><span>서비스 제목</span><span class="field-number">02</span></span>
+          <span class="field-label"><span>서비스 제목</span><span class="field-number">최대 255자</span></span>
           <input id="submission-title" type="text" name="title" maxlength="255" placeholder="한 번에 기억되는 이름을 적어주세요" value="{{ form.title or '' }}" required>
         </label>
         <label for="submission-description">
-          <span class="field-label"><span>어떤 서비스인가요?</span><span class="field-number">03</span></span>
+          <span class="field-label"><span>어떤 서비스인가요?</span><span class="field-number">필수</span></span>
           <textarea id="submission-description" name="description" rows="6" placeholder="서비스가 해결하는 문제와 특히 확인하고 싶은 첫인상을 알려주세요." required>{{ form.description or '' }}</textarea>
         </label>
         <div class="form-actions">

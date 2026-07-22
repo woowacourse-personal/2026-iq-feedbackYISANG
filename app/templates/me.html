@@ -5,7 +5,9 @@
 
 {% block content %}
 <header class="page-heading">
-  <h1>받은 피드백과,<br><span>내가 남긴 문장들.</span></h1>
+  <p class="page-kicker">내 기록</p>
+  <h1>받은 피드백과 내가 남긴 문장들</h1>
+  <p class="page-lead">요청과 응답, 날개의 흐름을 한곳에서 확인하세요.</p>
 </header>
 
 <section class="reputation-card card" aria-label="비공개 응답 품질 평판">
@@ -116,7 +118,7 @@
         </div>
         <div class="card-meta">
           <span class="card-by">{{ submission.created_at.strftime("%Y-%m-%d") }}</span>
-          <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기</a>
         </div>
       </div>
     </li>

@@ -1,52 +1,63 @@
 {% extends "base.html" %}
 
+{% block main_class %}home-main{% endblock %}
+
 {% block content %}
-{% if not user %}
-<section class="hero">
-  <div class="hero-copy">
-    <p class="hero-eyebrow">FIRST IMPRESSION EXCHANGE</p>
-    <h1>만든 사람의<br>의도와,<br><span class="accent">처음 본 사람의</span><br><span class="accent">인상</span> 사이.</h1>
-    <p class="hero-sub">
-      링크 하나를 올리면 다른 사용자들이 서비스를 직접 써보고, 첫인상을 구체적인 문장으로 남깁니다.<br>
-      피드백 3개로 혼자서는 볼 수 없던 간격을 읽고, 다음 빌드를 더 정확하게 만드세요.
-    </p>
-    <div class="hero-actions">
-      <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span>↗</span></a>
-      <span class="hero-note">
-        <span>가입 보너스</span>
-        <strong class="wing-token" role="img" aria-label="가입 보너스 날개 3개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">03</b></strong>
-      </span>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__inner">
+    <div class="home-hero__copy">
+      <p class="home-kicker">낯선 시선이 필요한 순간</p>
+      <h1 id="home-title">만든 서비스를<br>낯선 시선에 건네보세요.</h1>
+      <p class="home-description">의식의 흐름으로 만든 서비스도 괜찮아요. 서로 직접 써보고, 다음 수정을 위한 문장을 나눕니다.</p>
+      <div class="home-actions">
+        {% if user %}
+          <a class="btn btn-lg" href="/submissions/new">피드백 요청하기 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/me">내 기록 보기</a>
+        {% else %}
+          <a class="btn btn-lg" href="/auth/github/login" hx-boost="false">GitHub로 시작하기 <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#board-title">열린 요청 보기</a>
+        {% endif %}
+      </div>
+      <dl class="home-facts" aria-label="이용 방식">
+        <div><dt>한 요청에</dt><dd>첫인상 3개</dd></div>
+        <div><dt>응답할 때마다</dt><dd><span class="wing-token" role="img" aria-label="보상 날개 1개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">+1</b></span></dd></div>
+      </dl>
+    </div>
+    <div class="home-showcase" aria-hidden="true">
+      {% if boards %}
+        {% for item in boards[:3] %}
+          {% set hero_preview_url = submission_preview_url(item.submission) %}
+          <article class="home-showcase__card home-showcase__card--{{ loop.index }}">
+            <div class="home-showcase__media">
+              {% if hero_preview_url %}
+                <img src="{{ hero_preview_url }}" alt="" width="1200" height="675" {% if loop.first %}loading="eager"{% else %}loading="lazy"{% endif %} decoding="async">
+              {% else %}
+                <span class="home-showcase__fallback">FEEDBACK<br><em>YISANG</em></span>
+              {% endif %}
+            </div>
+            <div class="home-showcase__meta"><strong>{{ item.submission.title }}</strong><span>{{ item.count }}/{{ item.submission.responses_needed }}</span></div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <article class="home-showcase__card home-showcase__card--1 home-showcase__paper"><span>FEEDBACK YISANG</span><p>서비스가 올라오면<br>낯선 첫인상이 시작됩니다.</p></article>
+      {% endif %}
+      <p class="home-showcase__label">최근 올라온 서비스</p>
     </div>
   </div>
-  <div class="vibe-loop" aria-label="FEEDBACK YISANG 이용 방법">
-    <div class="loop-head">
-      <span>HOW IT WORKS</span>
-    </div>
-    <ol>
-      <li>
-        <span class="loop-number">01</span>
-        <div><strong>PUBLISH</strong><p>배포 링크와 짧은 맥락을 남깁니다.</p></div>
-      </li>
-      <li>
-        <span class="loop-number">02</span>
-        <div><strong>RECEIVE</strong><p>서비스를 직접 써본 피드백 3개가 도착합니다.</p></div>
-      </li>
-      <li>
-        <span class="loop-number">03</span>
-        <div><strong>REVISE</strong><p>도착한 문장으로 다음 버전을 다듬습니다.</p></div>
-      </li>
-    </ol>
-  </div>
-</section>
-{% endif %}
-
-<section class="board-head">
-  <div>
-    {% if user %}<h1 class="board-title" id="board-title">피드백을 기다리는 <span>서비스</span></h1>{% else %}<h2 id="board-title">피드백을 기다리는 <span>서비스</span></h2>{% endif %}
-    {% if user %}<p class="muted">한 번의 사용을 구체적으로 기록하면 <span class="wing-token" role="img" aria-label="보상 날개 1개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">+1</b></span></p>{% else %}<p class="muted">지금 누군가의 다음 버전이 당신이 기록한 첫인상을 기다립니다.</p>{% endif %}
-  </div>
-  {% if user %}<a class="btn" href="/submissions/new">피드백 요청하기 <span aria-hidden="true">↗</span></a>{% endif %}
 </section>
 
-{% include "partials/board.html" %}
+<section class="board-section" aria-labelledby="board-title">
+  <div class="board-section__inner">
+    <header class="board-head">
+      <div>
+        <p class="section-kicker">열린 피드백 요청</p>
+        <h2 class="board-title" id="board-title">지금, 첫인상을 기다리는 서비스</h2>
+        <p class="muted">직접 써보고 다음 빌드에 도움이 될 한 문장을 남겨보세요.</p>
+      </div>
+      {% if user %}<a class="btn btn-secondary" href="/submissions/new">새 요청 만들기</a>{% endif %}
+    </header>
+
+    {% include "partials/board.html" %}
+  </div>
+</section>
 {% endblock %}

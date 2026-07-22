@@ -2,23 +2,23 @@
 <div id="board" role="region" aria-labelledby="board-title" aria-describedby="board-status" tabindex="-1">
   <div class="board-controls">
     {% if user %}
-    <nav class="seg" aria-label="응답 가능 여부 필터">
-      <a class="seg-btn {% if filter == 'all' %}active{% endif %}"
+    <nav class="filter-chips" aria-label="응답 가능 여부 필터">
+      <a class="filter-chip {% if filter == 'all' %}active{% endif %}"
          {% if filter == 'all' %}aria-current="true"{% endif %}
          href="/?filter=all&sort={{ sort }}"
          hx-get="/?filter=all&sort={{ sort }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">전체</a>
-      <a class="seg-btn {% if filter == 'available' %}active{% endif %}"
+      <a class="filter-chip {% if filter == 'available' %}active{% endif %}"
          {% if filter == 'available' %}aria-current="true"{% endif %}
          href="/?filter=available&sort={{ sort }}"
-         hx-get="/?filter=available&sort={{ sort }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">응답 가능만</a>
+         hx-get="/?filter=available&sort={{ sort }}" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">응답 가능</a>
     </nav>
     {% endif %}
-    <nav class="seg" aria-label="정렬 방식">
-      <a class="seg-btn {% if sort == 'latest' %}active{% endif %}"
+    <nav class="sort-links" aria-label="정렬 방식">
+      <a class="sort-link {% if sort == 'latest' %}active{% endif %}"
          {% if sort == 'latest' %}aria-current="true"{% endif %}
          href="/?filter={{ filter }}&sort=latest"
          hx-get="/?filter={{ filter }}&sort=latest" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">최신순</a>
-      <a class="seg-btn {% if sort == 'closing' %}active{% endif %}"
+      <a class="sort-link {% if sort == 'closing' %}active{% endif %}"
          {% if sort == 'closing' %}aria-current="true"{% endif %}
          href="/?filter={{ filter }}&sort=closing"
          hx-get="/?filter={{ filter }}&sort=closing" hx-target="#board" hx-swap="outerHTML" hx-push-url="true">마감 임박순</a>
@@ -39,7 +39,7 @@
     <li class="card service-card service-card--board">
       <a class="service-preview service-preview--card" href="{{ item.submission.url }}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="{{ item.submission.title }} 사이트 방문하기, 새 창에서 열림">
         {{ submission_preview_media(item.submission, poll=true, poll_trigger="intersect once delay:2s") }}
-        <span class="service-preview__action">사이트 방문하기 <span aria-hidden="true">↗</span></span>
+        <span class="service-preview__action">사이트 보기 <span aria-hidden="true">↗</span></span>
       </a>
       <div class="service-card__body">
         <div class="card-top">
@@ -58,11 +58,11 @@
             <strong>{{ item.submission.requester.github_username }}</strong>
           </span>
           {% if item.is_mine %}
-            <a class="btn btn-ghost" href="/submissions/{{ item.submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-ghost" href="/submissions/{{ item.submission.id }}/result">결과 보기</a>
           {% elif item.responded %}
             <span class="done">응답 완료</span>
           {% elif user %}
-            <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond" aria-label="직접 써보고 응답하기, 보상 날개 1개">직접 써보고 응답하기 <span class="wing-token" aria-hidden="true"><span class="wing-mark"><i></i></span><b>+1</b></span></a>
+            <a class="btn btn--card" href="/submissions/{{ item.submission.id }}/respond" aria-label="직접 써보고 응답하기, 보상 날개 1개">응답하기 <span class="wing-token" aria-hidden="true"><span class="wing-mark"><i></i></span><b>+1</b></span></a>
           {% endif %}
         </div>
       </div>
