@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/submission_preview.html" import submission_preview_media %}
 
 {% block title %}응답하기 — FEEDBACK YISANG{% endblock %}
 
@@ -9,13 +10,16 @@
   </header>
 
   <article class="card mission-source">
-    <div class="card-top"><h2 class="card-title">{{ submission.title }}</h2></div>
-    <p class="card-desc">{{ submission.description }}</p>
-    <form method="post" action="/submissions/{{ submission.id }}/visit" target="_blank" rel="noopener" hx-boost="false" class="visit-form">
+    <form method="post" action="/submissions/{{ submission.id }}/visit" target="_blank" rel="noopener" hx-boost="false" class="visit-form service-preview-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="attempt_id" value="{{ attempt.id }}">
-      <button class="btn btn-ghost" type="submit">사이트 방문하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></button>
+      <button class="service-preview service-preview--wide service-preview-button" type="submit" aria-label="{{ submission.title }} 사이트 방문하기, 새 창에서 열림">
+        {{ submission_preview_media(submission, poll=true) }}
+        <span class="service-preview__action">사이트 방문하기 <span aria-hidden="true">↗</span></span>
+      </button>
     </form>
+    <div class="card-top"><h2 class="card-title">{{ submission.title }}</h2></div>
+    <p class="card-desc">{{ submission.description }}</p>
   </article>
 
   {% if error %}<div class="error-box" role="alert">{{ error }}</div>{% endif %}

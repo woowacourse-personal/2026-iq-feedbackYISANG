@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/submission_preview.html" import submission_preview_media %}
 
 {% block title %}내 기록 — FEEDBACK YISANG{% endblock %}
 
@@ -97,21 +98,26 @@
   {% endif %}
   <ul class="cards">
     {% for submission, count in my_submissions %}
-    <li class="card">
-      <div class="card-top">
-        <h3>{{ submission.title }}</h3>
-        <span class="badge badge--{{ submission.status.value }}">
-          {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% elif submission.status.value == "expired" %}만료{% elif submission.status.value == "cancelled" %}취소{% else %}대기{% endif %}
-          · {{ count }}/{{ submission.responses_needed }}
-        </span>
-      </div>
-      <div class="heat-meter" title="응답 {{ count }}/{{ submission.responses_needed }}">
-        <span class="dots" aria-hidden="true">{% for i in range(submission.responses_needed) %}<span class="dot {% if i < count %}filled{% endif %}"></span>{% endfor %}</span>
-        <strong>{{ count }}/{{ submission.responses_needed }}</strong>
-      </div>
-      <div class="card-meta">
-        <span class="card-by">{{ submission.created_at.strftime("%Y-%m-%d") }}</span>
-        <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
+    <li class="card service-card service-card--history">
+      <a class="service-preview service-preview--card service-preview--internal" href="/submissions/{{ submission.id }}/result" aria-label="{{ submission.title }} 결과 보기">
+        {{ submission_preview_media(submission) }}
+      </a>
+      <div class="service-card__body">
+        <div class="card-top">
+          <h3>{{ submission.title }}</h3>
+          <span class="badge badge--{{ submission.status.value }}">
+            {% if submission.status.value == "completed" %}완료{% elif submission.status.value == "collecting" %}수집 중{% elif submission.status.value == "expired" %}만료{% elif submission.status.value == "cancelled" %}취소{% else %}대기{% endif %}
+            · {{ count }}/{{ submission.responses_needed }}
+          </span>
+        </div>
+        <div class="heat-meter" title="응답 {{ count }}/{{ submission.responses_needed }}">
+          <span class="dots" aria-hidden="true">{% for i in range(submission.responses_needed) %}<span class="dot {% if i < count %}filled{% endif %}"></span>{% endfor %}</span>
+          <strong>{{ count }}/{{ submission.responses_needed }}</strong>
+        </div>
+        <div class="card-meta">
+          <span class="card-by">{{ submission.created_at.strftime("%Y-%m-%d") }}</span>
+          <a class="btn btn-ghost" href="/submissions/{{ submission.id }}/result">결과 보기 <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </li>
     {% endfor %}

@@ -213,6 +213,7 @@ def test_결과_페이지_인사이트_렌더링(client, login, make_user, db):
     assert "월 3,000원까지는 낼 수 있어요" in res.text
     assert "사이트 방문하기" in res.text
     assert f'>{submission.url}<' not in res.text
+    assert "service-preview__fallback" in res.text
 
 
 def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_user, db):
@@ -225,6 +226,8 @@ def test_응답_폼_30자_미만_거부와_성공_흐름(client, login, make_use
     assert 'class="wing-mark"' in form_page.text
     assert "WING" not in form_page.text
     assert "사이트 방문하기" in form_page.text
+    assert "service-preview-button" in form_page.text
+    assert "service-preview__fallback" in form_page.text
     assert submission.url not in form_page.text
     assert "서비스를 최소 45초" not in form_page.text
     assert "정답을 찾는 설문" not in form_page.text

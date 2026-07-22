@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros/submission_preview.html" import submission_preview_media %}
 
 {% block title %}결과 — {{ submission.title }} — FEEDBACK YISANG{% endblock %}
 
@@ -11,6 +12,10 @@
 
   <div class="result-grid">
     <section class="card result-summary">
+      <a class="service-preview service-preview--wide" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer" hx-boost="false" aria-label="{{ submission.title }} 사이트 방문하기, 새 창에서 열림">
+        {{ submission_preview_media(submission, poll=true) }}
+        <span class="service-preview__action">사이트 방문하기 <span aria-hidden="true">↗</span></span>
+      </a>
       <div class="card-top">
         <h2 class="card-title">{{ submission.title }}</h2>
         <span class="badge badge--{{ submission.status.value }}">
@@ -18,7 +23,6 @@
           · {{ responses | length }}/{{ submission.responses_needed }}
         </span>
       </div>
-      <a class="btn btn-ghost site-visit-link" href="{{ submission.url }}" target="_blank" rel="noopener noreferrer" hx-boost="false">사이트 방문하기 <span aria-hidden="true">↗</span><span class="sr-only">새 창에서 열림</span></a>
       {% if submission.status.value in ["pending", "collecting"] %}
       <div class="submission-lifecycle">
         <p>응답 기한 {{ submission.expires_at.strftime("%Y.%m.%d %H:%M") }} · 미사용 응답 슬롯은 만료 또는 취소 시 자동 환불됩니다.</p>

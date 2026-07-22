@@ -65,6 +65,9 @@ def test_시각_시스템은_흑백과_빨강_포인트_및_모션_감소를_지
     assert "@media (prefers-reduced-motion: reduce)" in css
     assert "IntersectionObserver" in javascript
     assert "prefers-reduced-motion: reduce" in javascript
+    assert ".service-preview" in css
+    assert "aspect-ratio: 16 / 9" in css
+    assert "object-position: top center" in css
 
     for legacy_blue in ("#3155d9", "#2542b2", "#e1e6fa", "#8da0e8"):
         assert legacy_blue not in css.lower()

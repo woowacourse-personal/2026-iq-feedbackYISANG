@@ -72,7 +72,8 @@ pytest
 ```
 
 테스트는 실제 PostgreSQL에서 원장 음수 방지, 중복 보상, 동시 만료 환불,
-평판 제한·회복, 프로필 이미지 정규화, CSRF, OAuth 오류 처리까지 검증합니다.
+평판 제한·회복, 프로필·사이트 미리보기 이미지 정규화, CSRF, OAuth 오류
+처리까지 검증합니다.
 
 ## 배포 (Railway)
 
@@ -98,6 +99,7 @@ railway up                    # Dockerfile 빌드·배포
 | `GITHUB_OAUTH_REDIRECT_URI` | `https://<도메인>/auth/github/callback` |
 | `ALLOWED_HOSTS` | 커스텀 공개 도메인 목록 (콤마 구분, Railway 필수 호스트는 항상 자동 합침) |
 | `REPUTATION_ENFORCEMENT_ENABLED` | 초기에는 `false`; 평판 분포 검토 후 `true` |
+| `SITE_PREVIEW_CAPTURE_ENABLED` | 기본 `true`; 캡처 장애 시 요청 등록은 유지한 채 `false`로 중지 가능 |
 
 > \* Railway가 주는 `postgresql://` URL은 애플리케이션이 설치된 psycopg3용
 > `postgresql+psycopg://`로 안전하게 정규화합니다. 명시적인 psycopg3 URL을
@@ -129,6 +131,27 @@ Railway Cron으로 주기 실행하세요.
 ```bash
 python -m scripts.expire_submissions --limit 100
 ```
+
+사이트 미리보기 역시 등록 직후 바로 처리하고, 배포 재시작 등으로 유실된 작업은
+게시판 진입 시 소규모로 복구합니다. 운영에서는 다음 명령을 Cron으로 함께
+실행하면 재시도를 더 안정적으로 회수할 수 있습니다.
+
+```bash
+python -m scripts.capture_submission_previews --limit 20
+```
+
+## 사이트 미리보기
+
+- 배포 URL 등록 뒤 사이트 첫 화면을 16:9 이미지로 한 번 자동 캡처합니다.
+- 캡처 결과는 1200×675 WebP, 최대 512KiB로 정규화해 PostgreSQL에 자체
+  저장하므로 카드 방문자의 브라우저가 캡처 서비스에 직접 연결되지 않습니다.
+- 앱 컨테이너는 사용자 사이트를 직접 브라우징하지 않습니다. 고정된
+  [Thum.io URL API](https://www.thum.io/documentation/api/url)에 공개 배포 URL을
+  전달하고 반환된 이미지 형식·용량·해상도를 다시 검증합니다.
+- 캡처 실패는 피드백 요청 생성이나 날개 원장을 되돌리지 않습니다. 최대 3회
+  재시도하는 동안에는 검정·빨강 기본 프레임을 표시합니다.
+- 등록한 공개 URL은 캡처를 위해 Thum.io에 전달됩니다. 내부 주소·비표준 IP
+  표기·HTTP URL은 등록 단계에서 거부합니다.
 
 ## WINGS(날개) 규칙
 
