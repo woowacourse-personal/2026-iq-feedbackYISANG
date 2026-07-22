@@ -81,13 +81,19 @@ def normalize_image(data: bytes, declared_content_type: str | None) -> bytes:
                 detected_format = image.format
                 width, height = image.size
                 frame_count = getattr(image, "n_frames", 1)
+                if detected_format != _PIL_FORMATS[normalized_type]:
+                    raise ProfileImageError(
+                        "파일 형식과 이미지 내용이 일치하지 않습니다."
+                    )
+                if width * height > MAX_PROFILE_IMAGE_PIXELS:
+                    raise ProfileImageError(
+                        "이미지 해상도는 1,600만 픽셀 이하만 가능합니다."
+                    )
+                if frame_count != 1:
+                    raise ProfileImageError(
+                        "움직이는 이미지는 프로필 사진으로 사용할 수 없습니다."
+                    )
                 image.verify()
-        if detected_format != _PIL_FORMATS[normalized_type]:
-            raise ProfileImageError("파일 형식과 이미지 내용이 일치하지 않습니다.")
-        if width * height > MAX_PROFILE_IMAGE_PIXELS:
-            raise ProfileImageError("이미지 해상도는 1,600만 픽셀 이하만 가능합니다.")
-        if frame_count != 1:
-            raise ProfileImageError("움직이는 이미지는 프로필 사진으로 사용할 수 없습니다.")
 
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -124,14 +130,14 @@ def normalize_image(data: bytes, declared_content_type: str | None) -> bytes:
     raise ProfileImageError("이미지를 안전한 크기로 변환할 수 없습니다.")
 
 
-def save_profile_image(
+def save_normalized_profile_image(
     db: Session,
     *,
     user: User,
-    data: bytes,
-    declared_content_type: str | None,
+    normalized_data: bytes,
 ) -> ProfileImage:
-    normalized_data = normalize_image(data, declared_content_type)
+    if not normalized_data or len(normalized_data) > MAX_NORMALIZED_IMAGE_BYTES:
+        raise ProfileImageError("이미지를 안전한 크기로 저장할 수 없습니다.")
     image = db.get(ProfileImage, user.id)
     if image is None:
         image = ProfileImage(

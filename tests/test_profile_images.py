@@ -74,6 +74,25 @@ def test_GitHub_기본_사진과_프로필_화면을_제공한다(
     assert avatar.headers["referrer-policy"] == "no-referrer"
 
 
+def test_아바타는_현재_버전_URL에서만_캐시한다(client, login, make_user):
+    user = make_user()
+    login(user)
+
+    future = client.get(
+        f"/users/{user.id}/avatar?v=1",
+        follow_redirects=False,
+    )
+    missing = client.get(
+        f"/users/{user.id}/avatar",
+        follow_redirects=False,
+    )
+
+    for response in (future, missing):
+        assert response.status_code == 307
+        assert response.headers["location"] == f"/users/{user.id}/avatar?v=0"
+        assert response.headers["cache-control"] == "no-store"
+
+
 @pytest.mark.parametrize(
     ("format_", "content_type"),
     [("PNG", "image/png"), ("JPEG", "image/jpeg"), ("WEBP", "image/webp")],
@@ -169,6 +188,26 @@ def test_위장_파일과_용량_초과는_저장하지_않는다(
     assert "손상되었거나 지원하지 않는 이미지" in disguised.text
     assert oversized.status_code == 400
     assert "2MB 이하" in oversized.text
+    assert db.get(ProfileImage, user.id) is None
+
+
+def test_과도한_해상도는_전체_디코딩_전에_거부한다(
+    client, login, make_user, db
+):
+    user = make_user()
+    login(user)
+    csrf_token = _csrf_token(client.get("/me/profile").text)
+    oversized_pixels = _image_bytes(size=(4_100, 4_000))
+    assert len(oversized_pixels) < 2 * 1024 * 1024
+
+    response = client.post(
+        "/me/profile/avatar",
+        data={"csrf_token": csrf_token},
+        files={"avatar": ("huge.png", oversized_pixels, "image/png")},
+    )
+
+    assert response.status_code == 400
+    assert "1,600만 픽셀 이하" in response.text
     assert db.get(ProfileImage, user.id) is None
 
 

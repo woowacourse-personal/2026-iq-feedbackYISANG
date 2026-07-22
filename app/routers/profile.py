@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response as HTTPResponse
 
 from app.database import get_db
@@ -20,10 +21,17 @@ _GITHUB_IMAGE_HEADERS = {
     "Cache-Control": "public, max-age=3600",
     "Referrer-Policy": "no-referrer",
 }
+_UNCACHED_REDIRECT_HEADERS = {
+    "Cache-Control": "no-store",
+}
 
 
 @router.get("/users/{user_id}/avatar", name="user_avatar")
-def user_avatar(user_id: int, db: Session = Depends(get_db)):
+def user_avatar(
+    user_id: int,
+    v: int | None = Query(None, ge=0),
+    db: Session = Depends(get_db),
+):
     row = db.execute(
         select(User, ProfileImage)
         .outerjoin(ProfileImage, ProfileImage.user_id == User.id)
@@ -33,6 +41,12 @@ def user_avatar(user_id: int, db: Session = Depends(get_db)):
         return HTTPResponse(status_code=404)
 
     user, image = row
+    if v != user.avatar_version:
+        return RedirectResponse(
+            f"/users/{user.id}/avatar?v={user.avatar_version}",
+            status_code=307,
+            headers=_UNCACHED_REDIRECT_HEADERS,
+        )
     if image is not None:
         return HTTPResponse(
             content=image.image_data,
@@ -85,21 +99,14 @@ async def update_profile_image(
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    locked_user = db.scalar(
-        select(User).where(User.id == user.id).with_for_update()
-    )
-    if locked_user is None:
-        return RedirectResponse("/auth/github/login", status_code=303)
-
     declared_content_type = avatar.content_type
     data = await avatar.read(profile_images.MAX_PROFILE_IMAGE_BYTES + 1)
     await avatar.close()
     try:
-        profile_images.save_profile_image(
-            db,
-            user=locked_user,
-            data=data,
-            declared_content_type=declared_content_type,
+        normalized_data = await run_in_threadpool(
+            profile_images.normalize_image,
+            data,
+            declared_content_type,
         )
     except profile_images.ProfileImageError as exc:
         db.rollback()
@@ -109,6 +116,19 @@ async def update_profile_image(
             has_custom_image=db.get(ProfileImage, user.id) is not None,
             error=str(exc),
         )
+
+    # CPU가 큰 이미지 변환을 끝낸 뒤에만 사용자 행을 잠가, 동시 업로드와
+    # 초기화의 version 증가를 짧은 트랜잭션으로 직렬화한다.
+    locked_user = db.scalar(
+        select(User).where(User.id == user.id).with_for_update()
+    )
+    if locked_user is None:
+        return RedirectResponse("/auth/github/login", status_code=303)
+    profile_images.save_normalized_profile_image(
+        db,
+        user=locked_user,
+        normalized_data=normalized_data,
+    )
 
     db.commit()
     flash(request, "프로필 사진을 바꿨습니다.")
