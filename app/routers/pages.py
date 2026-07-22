@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.database import get_db
 from app.dependencies import get_current_user, require_user
 from app.models import Response, Submission, SubmissionStatus, User, VibesLedger
-from app.services import expiration, reputation
+from app.config import settings
+from app.services import expiration, reputation, submission_previews
 from app.templating import templates
 
 router = APIRouter()
@@ -21,6 +22,7 @@ VIBES_REASON_LABELS = {
 @router.get("/")
 def index(
     request: Request,
+    background_tasks: BackgroundTasks,
     filter_: str = Query("all", alias="filter"),
     sort: str = Query("latest"),
     user: User | None = Depends(get_current_user),
@@ -43,7 +45,10 @@ def index(
     )
     stmt = (
         select(Submission, response_count.label("count"))
-        .options(joinedload(Submission.requester))
+        .options(
+            joinedload(Submission.requester),
+            selectinload(Submission.preview),
+        )
         .where(
             Submission.status.in_(
                 [SubmissionStatus.pending, SubmissionStatus.collecting]
@@ -71,6 +76,14 @@ def index(
         stmt = stmt.order_by(Submission.created_at.desc())
 
     rows = db.execute(stmt).all()
+    if settings.site_preview_capture_enabled:
+        reconciled = submission_previews.reconcile_missing_preview_rows(db, limit=20)
+        if reconciled:
+            db.commit()
+        for submission_id in submission_previews.due_preview_ids(db, limit=2):
+            background_tasks.add_task(
+                submission_previews.process_submission_preview, submission_id
+            )
     boards = [
         {
             "submission": submission,
@@ -80,7 +93,12 @@ def index(
         }
         for submission, count in rows
     ]
-    context = {"user": user, "boards": boards, "filter": filter_, "sort": sort}
+    context = {
+        "user": user,
+        "boards": boards,
+        "filter": filter_,
+        "sort": sort,
+    }
 
     # 필터 버튼의 hx-get 요청이면 게시판 부분만 갈아끼운다.
     # (hx-boost 내비게이션은 HX-Boosted 헤더가 붙으므로 전체 페이지 유지)
@@ -105,6 +123,7 @@ def my_page(
     )
     my_submissions = db.execute(
         select(Submission, response_count.label("count"))
+        .options(selectinload(Submission.preview))
         .where(Submission.requester_id == user.id)
         .order_by(Submission.created_at.desc())
     ).all()

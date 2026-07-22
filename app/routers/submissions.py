@@ -1,15 +1,16 @@
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
+from app.config import settings
 from app.dependencies import require_user
 from app.flash import flash
 from app.models import Response, Submission, User
-from app.services import expiration, reputation, review_attempts
+from app.services import expiration, reputation, review_attempts, submission_previews
 from app.services import submissions as submission_service
 from app.services.reputation import (
     DuplicateRatingError,
@@ -47,6 +48,7 @@ def new_submission_form(request: Request, user: User = Depends(require_user)):
 @router.post("")
 def create_submission(
     request: Request,
+    background_tasks: BackgroundTasks,
     url: str = Form(""),
     title: str = Form(""),
     description: str = Form(""),
@@ -70,6 +72,10 @@ def create_submission(
         db.rollback()
         error = str(e)
     else:
+        if settings.site_preview_capture_enabled:
+            background_tasks.add_task(
+                submission_previews.process_submission_preview, submission.id
+            )
         flash(request, "요청이 등록됐습니다. 날개 3개를 사용했어요. 응답 3건이 모이면 완료돼요.")
         return RedirectResponse(f"/submissions/{submission.id}/result", status_code=303)
 

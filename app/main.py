@@ -18,7 +18,7 @@ from app.http_middleware import (
     secure_access_log,
 )
 from app.models import User
-from app.routers import auth, health, pages, profile, submissions
+from app.routers import auth, health, pages, previews, profile, submissions
 from app.security import require_csrf
 from app.services.profile_images import MAX_PROFILE_IMAGE_REQUEST_BYTES
 from app.templating import templates
@@ -87,6 +87,7 @@ app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(pages.router)
+app.include_router(previews.router)
 app.include_router(submissions.router)
 
 ERROR_PAGES = {

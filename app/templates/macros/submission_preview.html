@@ -1,0 +1,13 @@
+{% macro submission_preview_media(submission, poll=false, poll_attempt=0, poll_trigger="load delay:2s") -%}
+  {% set preview_url = submission_preview_url(submission) %}
+  {% set preview = submission.preview %}
+  <span class="service-preview__media"{% if poll and site_preview_capture_enabled() and preview and preview.status in ["pending", "processing"] and poll_attempt < 30 %} hx-get="/submissions/{{ submission.id }}/preview/media?poll={{ poll_attempt + 1 }}" hx-trigger="{{ poll_trigger }}" hx-swap="outerHTML"{% endif %}>
+    {% if preview_url %}
+      <img class="service-preview__image" src="{{ preview_url }}" alt="" width="1200" height="675" loading="lazy" decoding="async">
+    {% else %}
+      <span class="service-preview__fallback" aria-hidden="true">
+        <span class="service-preview__fallback-wordmark"><strong>FEEDBACK</strong><em>YISANG</em></span>
+      </span>
+    {% endif %}
+  </span>
+{%- endmacro %}

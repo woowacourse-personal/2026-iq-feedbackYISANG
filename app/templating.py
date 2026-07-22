@@ -4,6 +4,7 @@ from urllib.parse import quote
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
+from app.config import settings
 from app.security import get_csrf_token
 
 # 정적 자산 수정시각을 버전으로 써서 브라우저 캐시를 자동 무효화한다.
@@ -53,5 +54,24 @@ def _github_profile_url(user: object) -> str:
     return f"https://github.com/{username}"
 
 
+def _submission_preview_url(submission: object) -> str | None:
+    preview = getattr(submission, "preview", None)
+    if preview is None or getattr(preview, "status", None) != "ready":
+        return None
+    version = int(getattr(preview, "version", 0))
+    if version <= 0:
+        return None
+    submission_id = int(getattr(submission, "id"))
+    return f"/submissions/{submission_id}/preview?v={version}"
+
+
+def _site_preview_capture_enabled() -> bool:
+    return settings.site_preview_capture_enabled
+
+
 templates.env.globals["avatar_url"] = _avatar_url
 templates.env.globals["github_profile_url"] = _github_profile_url
+templates.env.globals["submission_preview_url"] = _submission_preview_url
+templates.env.globals["site_preview_capture_enabled"] = (
+    _site_preview_capture_enabled
+)
