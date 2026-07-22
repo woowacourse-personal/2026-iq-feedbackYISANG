@@ -17,8 +17,13 @@ def test_index_returns_200():
     assert "FEEDBACK YISANG" in res.text
     assert "피드백, 그 이상." in res.text
     assert "만든 서비스를<br>낯선 시선에 건네보세요." in res.text
-    assert "의식의 흐름으로 만든 서비스도 괜찮아요." in res.text
-    assert "서로 직접 써보고,<br>다음 수정을 위한 문장을 나눕니다." in res.text
+    assert (
+        "의식의 흐름으로 만든 서비스도 괜찮아요.<br>"
+        "서로 직접 써보고,<br>다음 수정을 위한 문장을 나눕니다."
+        in res.text
+    )
+    assert 'class="home-brand-name">FEEDBACK YISANG</span>' in res.text
+    assert res.text.count("만든 서비스를<br>낯선 시선에 건네보세요.") == 1
     assert "첫인상 3개" not in res.text
     assert 'aria-label="요청 비용 날개 3개"' in res.text
     assert 'aria-label="보상 날개 1개"' in res.text
@@ -36,11 +41,12 @@ def test_index_returns_200():
     assert 'src="/static/logo-yisang.png?' in res.text
     assert "og-feedback-yisang-v2.png" in res.text
     assert 'class="home-hero__art-image"' in res.text
-    assert 'srcset="/static/hero-feedback-yisang.webp?' in res.text
+    assert 'srcset="/static/hero-feedback-yisang-ink-wings-portrait.webp?' in res.text
+    assert 'src="/static/hero-feedback-yisang-ink-wings-portrait.png?' in res.text
     assert 'fetchpriority="high"' in res.text
     assert '<meta name="theme-color" content="#f7f7f5">' in res.text
     versions = re.findall(
-        r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang-v2\.png|hero-feedback-yisang\.webp)\?v=(\d+)",
+        r"/static/(?:favicon-yisang\.png|logo-yisang\.png|og-feedback-yisang-v2\.png|hero-feedback-yisang-ink-wings-portrait\.(?:png|webp))\?v=(\d+)",
         res.text,
     )
     assert versions and all(version != "0" for version in versions)
@@ -63,14 +69,14 @@ def test_index_returns_200():
     assert social_card.content.startswith(b"\x89PNG\r\n\x1a\n")
     assert struct.unpack(">II", social_card.content[16:24]) == (1731, 909)
 
-    hero_art = client.get("/static/hero-feedback-yisang.webp")
+    hero_art = client.get("/static/hero-feedback-yisang-ink-wings-portrait.webp")
     assert hero_art.status_code == 200
     assert hero_art.headers["content-type"] == "image/webp"
     assert hero_art.content.startswith(b"RIFF")
     with Image.open(BytesIO(hero_art.content)) as image:
         assert image.format == "WEBP"
-        assert image.size == (1200, 630)
-    assert mimetypes.guess_type("hero-feedback-yisang.webp")[0] == "image/webp"
+        assert image.size == (751, 909)
+    assert mimetypes.guess_type("hero-feedback-yisang-ink-wings-portrait.webp")[0] == "image/webp"
 
 
 def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원한다():
@@ -88,8 +94,11 @@ def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원
     assert "prefers-reduced-motion: reduce" in javascript
     assert ".home-hero__inner" in css
     assert ".home-hero__art-image" in css
+    assert ".home-hero__art-portrait" in css
+    assert ".home-hero__art-portrait::after" in css
+    assert ".home-brand-name" in css
+    assert ".home-brand-message" in css
     assert "align-self: stretch" in css
-    assert "border-radius: 30px" in css
     assert ".home-showcase" not in css
     assert "min-height: clamp(580px" in css
     assert "grid-template-columns: repeat(3" in css
