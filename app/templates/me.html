@@ -7,33 +7,7 @@
 <header class="page-heading">
   <p class="page-kicker">내 기록</p>
   <h1>받은 피드백과 내가 남긴 문장들</h1>
-  <p class="page-lead">요청과 응답, 날개의 흐름을 한곳에서 확인하세요.</p>
 </header>
-
-<section class="reputation-card card" aria-label="비공개 응답 품질 평판">
-  <div class="reputation-card__signal">
-    <strong class="reputation-card__title">응답 품질</strong>
-    <span class="reputation-state reputation-state--{{ reputation.state }}">{{ reputation.state_label }}</span>
-  </div>
-  <div class="reputation-card__body">
-    <div>
-      <strong class="reputation-score">{{ reputation.quality_score }}</strong><span> / 5</span>
-      <p>최근 응답의 구체성·이해도·실행 가능성을 보정한 비공개 품질 점수입니다.</p>
-    </div>
-    <dl class="reputation-stats">
-      <div><dt>받은 평가</dt><dd>{{ reputation.rating_count }}</dd></div>
-      <div><dt>서로 다른 요청자</dt><dd>{{ reputation.distinct_rater_count }}</dd></div>
-    </dl>
-  </div>
-  {% if reputation.state == "provisional" %}
-  <p class="reputation-guide">평가 {{ reputation.ratings_needed }}개가 더 모이면 품질 신호가 활성화됩니다. 구체적인 화면·행동·개선안을 담아보세요.</p>
-  {% elif reputation.state == "restricted" %}
-  <p class="reputation-guide reputation-guide--warning">새 요청 등록이 제한될 수 있습니다. 기존 요청과 응답 보상은 유지되며, 좋은 리뷰를 3건 이상 더 남기면 회복 심사가 자동 진행됩니다.</p>
-  {% else %}
-  <p class="reputation-guide">칭찬의 정도가 아니라 피드백의 유용성만 반영합니다. 솔직한 부정 의견도 구체적이면 좋은 평가를 받을 수 있어요.</p>
-  {% endif %}
-  {% if not reputation.enforcement_enabled %}<span class="shadow-mode">점수 수집 중 · 등록 제한은 아직 적용되지 않습니다.</span>{% endif %}
-</section>
 
 {% if low_quality_feedback %}
 <section class="dashboard-section private-feedback" aria-labelledby="quality-feedback-title">

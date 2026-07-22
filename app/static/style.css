@@ -1813,7 +1813,29 @@ body::before { display: none; }
 
 .account-identity,
 .account-balance,
+.account-quality,
 .account-action { border-radius: 10px; }
+
+.account-quality {
+  min-height: 58px;
+  margin-bottom: 0.4rem;
+  padding: 0.7rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #fff;
+  border: 1px solid var(--border-soft);
+}
+
+.account-quality__copy { min-width: 0; display: grid; gap: 0.12rem; }
+.account-quality__copy > span { color: var(--text-soft); font-size: 0.76rem; font-weight: 700; }
+.account-quality__copy small { color: var(--text-muted); font-size: 0.66rem; font-weight: 600; }
+.account-quality > strong { color: var(--signal-deep); font-size: 1rem; }
+.account-quality > strong small { margin-left: 0.14rem; color: var(--text-muted); font-size: 0.64rem; }
+.account-quality > .account-quality__pending { color: var(--text-muted); }
+.account-quality--restricted .account-quality__copy small,
+.account-quality--suspended .account-quality__copy small { color: #9f3b34; }
 
 .account-menu[open] .account-trigger,
 .account-menu[data-active="true"] .account-trigger { border-color: transparent; }
@@ -2135,6 +2157,16 @@ li.card:focus-within { border-color: #d5d9e0; box-shadow: var(--shadow-card); tr
 .fuel-card__balance .wing-mark { color: var(--signal-deep); }
 .fuel-card__copy { color: var(--text-soft); font-size: 0.8rem; }
 
+.profile-page { max-width: 820px; }
+.profile-page > .page-heading,
+.profile-page > .profile-card,
+.profile-page > .error-box {
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  margin-left: 0;
+}
+.profile-page > .page-heading h1 { font-size: clamp(2.35rem, 5vw, 3.6rem); }
 .profile-card { border-color: var(--border-soft); box-shadow: var(--shadow-card); }
 .profile-avatar { border: 4px solid #fff; box-shadow: 0 0 0 1px var(--border-soft), 0 10px 24px rgba(25, 26, 29, 0.12); }
 .profile-upload { border-top-color: var(--border-soft); }

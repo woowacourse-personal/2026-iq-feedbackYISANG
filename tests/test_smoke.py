@@ -94,6 +94,8 @@ def test_시각_시스템은_먹빛_남청과_여백_및_모션_감소를_지원
     assert ".service-preview" in css
     assert "aspect-ratio: 16 / 9" in css
     assert "object-position: top center" in css
+    assert ".profile-page { max-width: 820px; }" in css
+    assert ".account-quality" in css
 
     for legacy_blue in ("#3155d9", "#2542b2", "#e1e6fa", "#8da0e8"):
         assert legacy_blue not in css.lower()

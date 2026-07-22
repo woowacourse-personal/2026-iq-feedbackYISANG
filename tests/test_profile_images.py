@@ -62,6 +62,8 @@ def test_GitHub_기본_사진과_프로필_화면을_제공한다(
     avatar = client.get(f"/users/{user.id}/avatar?v=0", follow_redirects=False)
 
     assert page.status_code == 200
+    assert '<div class="page-shell profile-page">' in page.text
+    assert "프로필 설정" in page.text
     assert f'src="/users/{user.id}/avatar?v=0"' in page.text
     assert f'href="https://github.com/{user.github_username}"' in page.text
     assert "GitHub 계정" not in page.text

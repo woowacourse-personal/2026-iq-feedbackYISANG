@@ -2,10 +2,14 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.database import get_db
-from app.dependencies import get_current_user, require_user
-from app.models import Response, Submission, SubmissionStatus, User, VibesLedger
 from app.config import settings
+from app.database import get_db
+from app.dependencies import (
+    account_reputation_context,
+    get_current_user,
+    require_user,
+)
+from app.models import Response, Submission, SubmissionStatus, User, VibesLedger
 from app.services import expiration, reputation, submission_previews
 from app.templating import templates
 
@@ -140,6 +144,10 @@ def my_page(
         .limit(20)
     ).all()
     reputation_summary = reputation.profile_summary(db, user_id=user.id)
+    request.state.account_reputation = account_reputation_context(
+        state=reputation_summary["state"],
+        quality_score=reputation_summary["quality_score"],
+    )
     low_quality_feedback = reputation.recent_low_feedback(db, user_id=user.id)
     return templates.TemplateResponse(
         request,
@@ -150,7 +158,6 @@ def my_page(
             "my_responses": my_responses,
             "ledger": ledger,
             "reason_labels": VIBES_REASON_LABELS,
-            "reputation": reputation_summary,
             "low_quality_feedback": low_quality_feedback,
             "quality_reason_labels": reputation.QUALITY_REASON_LABELS,
         },

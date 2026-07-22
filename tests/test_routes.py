@@ -1,15 +1,27 @@
-import pytest
+import json
 import re
+from base64 import b64encode
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 from uuid import UUID
+
+import pytest
 from fastapi.testclient import TestClient
+from itsdangerous import TimestampSigner
 from sqlalchemy import select
 
+from app.config import settings
 from app.database import SessionLocal
 from app.dependencies import get_current_user
 from app.main import app
-from app.models import Response, ReviewAttempt, SubmissionStatus, User
+from app.models import (
+    ReputationProfile,
+    ReputationState,
+    Response,
+    ReviewAttempt,
+    SubmissionStatus,
+    User,
+)
 from app.services import review_attempts
 from app.services import submissions as submission_service
 
@@ -53,6 +65,11 @@ def _attempt_id(html: str) -> str:
     match = re.search(r'name="attempt_id" value="([^"]+)"', html)
     assert match is not None
     return match.group(1)
+
+
+def _signed_session_cookie(user_id: int) -> str:
+    payload = b64encode(json.dumps({"user_id": user_id}).encode("utf-8"))
+    return TimestampSigner(settings.session_secret).sign(payload).decode("utf-8")
 
 
 def _ready_attempt(db, submission, responder):
@@ -129,6 +146,9 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     assert f'src="/users/{user.id}/avatar?v=0"' in new_page.text
     assert '<a class="account-action" href="/me"' in new_page.text
     assert '<a class="account-action" href="/me/profile"' in new_page.text
+    assert 'class="account-quality account-quality--provisional"' in new_page.text
+    assert "평가 수집 중" in new_page.text
+    assert ">프로필 설정<" in new_page.text
     assert 'class="account-logout" method="post" action="/auth/logout"' in new_page.text
     assert 'aria-label="피드백 요청하기, 날개 3개 사용"' in new_page.text
     assert 'class="wing-mark"' in new_page.text
@@ -153,6 +173,50 @@ def test_요청_등록_폼_제출_성공_흐름(client, login, make_user, db):
     assert res.headers["location"].endswith("/result")
     db.refresh(user)
     assert user.vibes_balance == 0
+
+
+def test_실제_세션_계정_메뉴는_평판_유무에_맞는_상태를_보인다(
+    client, make_user, db
+):
+    new_user = make_user(balance=0)
+    client.cookies.set(
+        "vibecheck_session",
+        _signed_session_cookie(new_user.id),
+    )
+
+    provisional_page = client.get("/")
+
+    assert provisional_page.status_code == 200
+    assert (
+        'class="account-quality account-quality--provisional"'
+        in provisional_page.text
+    )
+    assert "평가 수집 중" in provisional_page.text
+    assert "3.5<small>/5" not in provisional_page.text
+
+    established_user = make_user(balance=0)
+    db.add(
+        ReputationProfile(
+            user_id=established_user.id,
+            state=ReputationState.healthy,
+            quality_score=4.25,
+            rating_count=5,
+            distinct_rater_count=5,
+        )
+    )
+    db.commit()
+    client.cookies.clear()
+    client.cookies.set(
+        "vibecheck_session",
+        _signed_session_cookie(established_user.id),
+    )
+
+    healthy_page = client.get("/")
+
+    assert healthy_page.status_code == 200
+    assert 'class="account-quality account-quality--healthy"' in healthy_page.text
+    assert "좋은 신호" in healthy_page.text
+    assert "4.2<small>/5</small>" in healthy_page.text
 
 
 def test_잔액_부족_시_등록_폼에_에러_표시(client, login, make_user):

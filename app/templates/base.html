@@ -55,8 +55,12 @@
                 <span>보유 날개</span>
                 <span class="wing-token" role="img" aria-label="날개 잔액 {{ user.vibes_balance }}개"><span class="wing-mark" aria-hidden="true"><i></i></span><b aria-hidden="true">{{ "%02d" | format(user.vibes_balance) }}</b></span>
               </div>
+              <div class="account-quality account-quality--{{ account_reputation.state if account_reputation else 'provisional' }}">
+                <span class="account-quality__copy"><span>응답 품질</span><small>{{ account_reputation.label if account_reputation else '평가 수집 중' }}</small></span>
+                {% if account_reputation and account_reputation.score %}<strong>{{ account_reputation.score }}<small>/5</small></strong>{% else %}<strong class="account-quality__pending" aria-hidden="true">—</strong>{% endif %}
+              </div>
               <a class="account-action" href="/me"{% if request.url.path == "/me" %} aria-current="page"{% endif %}><span>내 기록</span><span aria-hidden="true">→</span></a>
-              <a class="account-action" href="/me/profile"{% if request.url.path == "/me/profile" %} aria-current="page"{% endif %}><span>프로필 사진</span><span aria-hidden="true">→</span></a>
+              <a class="account-action" href="/me/profile"{% if request.url.path == "/me/profile" %} aria-current="page"{% endif %}><span>프로필 설정</span><span aria-hidden="true">→</span></a>
               <form class="account-logout" method="post" action="/auth/logout">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button class="account-action account-action--logout" type="submit">로그아웃</button>

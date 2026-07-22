@@ -30,6 +30,9 @@ def _common_context(request: Request) -> dict:
     context = {
         "static_version": _static_version(),
         "csrf_token": get_csrf_token(request),
+        "account_reputation": getattr(
+            request.state, "account_reputation", None
+        ),
     }
     try:
         context["flash"] = request.session.pop("flash", None)

@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.database import SessionLocal
-from app.dependencies import get_current_user
+from app.dependencies import account_reputation_context, get_current_user
 from app.main import app
 from app.models import (
     QualityRatingStatus,
@@ -244,6 +244,28 @@ def test_최소_표본_전에는_provisional_상태다(db, make_user):
     assert profile.rating_count == 1
 
 
+def test_계정_메뉴는_표본_전_기본점수를_숨기고_활성화된_점수만_보인다():
+    provisional = account_reputation_context(
+        state=ReputationState.provisional,
+        quality_score=3.5,
+    )
+    healthy = account_reputation_context(
+        state=ReputationState.healthy,
+        quality_score=4.25,
+    )
+
+    assert provisional == {
+        "state": "provisional",
+        "label": "평가 수집 중",
+        "score": None,
+    }
+    assert healthy == {
+        "state": "healthy",
+        "label": "좋은 신호",
+        "score": "4.2",
+    }
+
+
 def test_낮은_평판은_새_요청만_제한하고_shadow_mode에서는_집행하지_않는다(
     db, make_user, monkeypatch
 ):
@@ -405,6 +427,9 @@ def test_낮은_품질_평가_근거는_해당_리뷰어의_마이페이지에�
             assert "내 응답에 도착한 개선 메모" in mine.text
             assert LOW_QUALITY_COMMENT in mine.text
             assert submission.title in mine.text
+            assert 'class="reputation-card' not in mine.text
+            assert "요청과 응답, 날개의 흐름을 한곳에서 확인하세요." not in mine.text
+            assert "평가 수집 중" in mine.text
 
             login_as(stranger.id)
             other = client.get("/me")
